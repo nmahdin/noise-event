@@ -1,13 +1,13 @@
 <?php
 $root = '../';
-$title = 'پذیرش';
+$title = 'مهمان‌ها';
 $page = 'admission';
-$pageLibs = ['admin/exceljs.min.js', 'scan.js'];
+$pageLibs = ['admin/exceljs.min.js'];
 $pageScript = 'admin/admission.js';
 require __DIR__ . '/inc/top.php';
 ?>
-<h1>پذیرش</h1>
-<p class="muted">ثبت‌کننده و همراهانش در این صفحه مدیریت می‌شوند. ثبت ورود بخش جدایی دارد و کودکان در بخش <a href="kids/">غرفه کودک</a> هستند.</p>
+<h1>مهمان‌ها</h1>
+<p class="muted">فهرست ثبت‌نام‌ها، پیگیری و خروجی اکسل این‌جاست. ثبت ورود صفحهٔ جدا دارد: <a href="entry/">پذیرش</a>. کودکان هم در <a href="kids/">غرفه کودک</a> هستند.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -27,35 +27,6 @@ require __DIR__ . '/inc/top.php';
     <div class="tile"><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
   </div>
   <p><small id="rsvpMode"></small></p>
-
-  <div class="panel entry" id="entryPanel">
-    <h2>ورود مهمان‌ها</h2>
-    <form class="bar" id="check">
-      <input aria-label="کد پذیرش" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
-      <button type="submit">ثبت ورود یک نفر</button>
-      <button type="button" id="familyIn">ثبت ورود همهٔ خانواده</button>
-      <button type="button" class="ghost" id="scan">اسکن با دوربین</button>
-      <button type="button" class="ghost" onclick="document.getElementById('file').click()">خواندن عکس کارت</button>
-      <input hidden type="file" accept="image/*" id="file">
-    </form>
-    <small>کد پذیرش یک حرف و سه رقم است. «ثبت ورود همهٔ خانواده» ثبت‌کننده و همهٔ همراهان یک کد را با یک کلیک وارد می‌کند؛ لازم نیست کارت‌ها را تک‌تک اسکن کنی. کد سه‌رقمی مخصوص کودک است و این‌جا ثبت نمی‌شود.</small>
-    <video id="preview" hidden muted playsinline></video>
-    <output id="notice" role="status" aria-live="polite"></output>
-    <h3>آخرین ورودها</h3>
-    <ul class="recent" id="recent"></ul>
-  </div>
-
-  <div class="panel">
-    <h2>ثبت مهمان بدون کد</h2>
-    <form class="bar" id="guestForm">
-      <input name="gfirst" aria-label="نام مهمان" required maxlength="64" placeholder="نام" autocomplete="off">
-      <input name="glast" aria-label="نام خانوادگی مهمان" required maxlength="64" placeholder="نام خانوادگی" autocomplete="off">
-      <input name="ginviter" aria-label="نام دعوت‌کننده" maxlength="64" placeholder="دعوت‌کننده (اختیاری)" autocomplete="off">
-      <button type="submit">ثبت مهمان</button>
-    </form>
-    <small>برای کسی که کارت و کد ندارد؛ فقط نام و نام خانوادگی لازم است. اگر گفت چه کسی دعوتش کرده، نام دعوت‌کننده هم ثبت می‌شود. ورود این مهمان همان لحظه ثبت می‌شود.</small>
-    <output id="guestNotice" role="status" aria-live="polite"></output>
-  </div>
 
   <div class="panel">
     <div class="bar">
@@ -80,6 +51,7 @@ require __DIR__ . '/inc/top.php';
         <tbody></tbody>
       </table>
     </div>
+    <output id="notice" role="status" aria-live="polite"></output>
   </div>
 </div>
 <?php require __DIR__ . '/inc/bottom.php'; ?>

@@ -14,7 +14,8 @@ header('Expires: 0');
 header('Content-Type: text/html; charset=utf-8');
 // همهٔ آدرس‌ها با $root ساخته می‌شوند تا از هر عمقی به همان صفحه برسند و index.php در نشانی نباشد.
 $adminUrls = [
-    'admission' => [$root . 'admin/', 'پذیرش'],
+    'entry' => [$root . 'admin/entry/', 'پذیرش'],
+    'admission' => [$root . 'admin/', 'مهمان‌ها'],
     'kids' => [$root . 'admin/kids/', 'غرفه کودک'],
     'invite' => [$root . 'admin/invite/', 'لینک‌های دعوت'],
     'survey' => [$root . 'admin/survey/', 'نظرسنجی'],
