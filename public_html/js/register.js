@@ -7,6 +7,7 @@
   const kidsCount = q('#kidsCount');
   const names = q('#names');
   const total = q('#total');
+  const breakdown = q('#breakdown');
   const agreeWrap = q('#agreeWrap');
   const agree = q('#agree');
   const out = q('#join output');
@@ -16,7 +17,7 @@
     422: 'این لینک دعوت معتبر نیست. با دعوت‌کننده تماس بگیر.',
     507: 'ظرفیت کدها تکمیل شده است. با برگزارکننده تماس بگیر.',
     409: 'این شماره قبلاً ثبت شده است. برای تغییر یا دریافت کارت با برگزارکننده تماس بگیر.',
-    400: 'نام‌ها را کامل و با حروف وارد کن.',
+    400: 'نام و نام خانوادگی و نام کودکان را کامل وارد کن.',
     429: 'کمی بعد دوباره تلاش کن.',
     ended: reason({ message: 'ended' }),
     full: reason({ message: 'full' })
@@ -35,7 +36,6 @@
       const input = document.createElement('input');
       input.type = 'text';
       input.required = true;
-      input.minLength = 2;
       input.maxLength = 65;
       input.dataset.kid = String(index);
       label.append(caption, input);
@@ -50,9 +50,11 @@
     agreeWrap.hidden = kids === 0;
     agree.required = kids > 0;
     if (!kids) agree.checked = false;
-    total.textContent = 'تعداد کل: ' + fa(1 + companions + kids) + ' نفر'
-      + (companions ? ' — ' + fa(companions) + ' همراه' : '')
-      + (kids ? ' — ' + fa(kids) + ' کودک' : '');
+    total.textContent = 'تعداد کل: ' + fa(1 + companions + kids) + ' نفر';
+    const parts = [];
+    if (companions) parts.push(fa(companions) + ' همراه');
+    if (kids) parts.push(fa(kids) + ' کودک');
+    breakdown.textContent = parts.length ? 'شامل: ' + parts.join(' و ') : 'فقط خودت';
   }
   count.addEventListener('input', sync);
   kidsCount.addEventListener('input', sync);

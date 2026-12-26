@@ -293,7 +293,11 @@ try {
     }
     foreach(['first','last','phone','token'] as $key)if(!is_string($d[$key]??null))respond([],400);
     $first=trim($d['first']);$last=trim($d['last']);
-    foreach([$first,$last] as $name)if(!preg_match("/^\\p{L}[\\p{L}\\p{M} ‌'-]{1,64}$/uD",$name))respond([],400);
+    // فقط پر بودن و طول معقول؛ سخت‌گیری روی حروف برداشته شد.
+    foreach([$first,$last] as $name){
+        if($name==='')respond([],400);
+        if(preg_match_all('/./us',$name)>64)respond([],400);
+    }
     $phone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits($d['phone'])));
     if(!preg_match('/^09[0-9]{9}$/D',$phone)||!preg_match('/^[-a-f0-9]{36}$/D',$d['token']))respond([],400);
     run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$bucket,$now+300]);
@@ -306,7 +310,11 @@ try {
     for($i=1;$i<=$count;$i++)$adults[]='همراه '.strtr((string)$i,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']);
     $kids=$d['kids']??[];
     if(!is_array($adults)||!is_array($kids)||!in_array($kind,['فردی','خانوادگی و گروهی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
-    foreach($kids as $n)if(!is_string($n)||!preg_match('/^\p{L}[\p{L}\p{M} ‌-]{1,64}$/uD',$n))respond([],400);
+    foreach($kids as $n){
+        if(!is_string($n))respond([],400);
+        $n=trim($n);
+        if($n===''||preg_match_all('/./us',$n)>64)respond([],400);
+    }
     $ref=$d['ref']??'';
     if(!is_string($ref)||!preg_match('/^[A-Z]$/D',$ref))$ref='';
     $db->exec('BEGIN IMMEDIATE');

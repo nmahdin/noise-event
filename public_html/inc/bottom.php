@@ -6,7 +6,7 @@ if (!isset($title, $root)) {
 ?></main>
 <footer class="site">
   <span>نویز — جمعه ۲۵ دی ۱۴۰۵ — حضور از ساعت ۱۸:۰۰</span>
-  <span>برگزارکننده: <a href="https://momtad.morvarid-daron.ir/" target="_blank" rel="noopener">گروه ممتد</a></span>
+  <span class="org">برگزارکننده: <a href="https://momtad.morvarid-daron.ir/" target="_blank" rel="noopener">گروه ممتد</a></span>
 </footer>
 <script src="<?= $asset('ui.js') ?>"></script>
 <script src="<?= $asset('app.js') ?>"></script>

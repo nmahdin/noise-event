@@ -63,7 +63,7 @@ td.detail{color:var(--soft);font-size:.9rem}
 .state.none{color:var(--soft);border-color:var(--line)}
 .links-list{display:grid;gap:10px;margin-block-start:12px}
 .links-list .item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);padding:10px 12px}
-.links-list .item b{color:var(--g)}
+.links-list .item b{color:var(--g);font-size:1.35rem}
 .links-list input{flex:1 1 260px;direction:ltr;text-align:left;font-size:.9rem}
 .links-list .count{font-size:.9rem;color:var(--soft)}
 #preview{width:min(100%,380px);margin-block:10px;background:#000}
@@ -100,7 +100,8 @@ dialog h2{margin-block-end:12px}
 .field>span{font-size:1rem;color:var(--ink)}
 .field small{color:var(--soft)}
 dialog .bar{margin-block:4px 0}
-footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft);display:grid;gap:6px;justify-items:center;text-align:center}
+footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft);display:grid;gap:6px;justify-items:start;text-align:start}
+footer.site .org{justify-self:center;text-align:center;width:100%}
 @media(max-width:760px){
   body{width:94%}
   .scroll{max-height:none}

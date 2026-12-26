@@ -49,7 +49,10 @@ require __DIR__ . '/../inc/top.php';
         <span>سرپرست این کودکان هستم و مشخصاتشان را درست وارد کردم.</span>
       </label>
 
-      <p><strong id="total">تعداد کل: ۱ نفر</strong></p>
+      <div class="count-box">
+        <p><strong id="total">تعداد کل: ۱ نفر</strong></p>
+        <p><small id="breakdown">فقط خودت</small></p>
+      </div>
 
       <button class="btn primary" type="submit">ثبت‌نام و دریافت کارت‌ها</button>
       <output role="status" aria-live="polite"></output>

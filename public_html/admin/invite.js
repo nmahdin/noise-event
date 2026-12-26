@@ -11,6 +11,12 @@
     return String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
   }
 
+  /* حروف در انتخابگر و فهرست با فونت درشت‌تر دیده شوند */
+  function bigLetters() {
+    const wrap = A.q('#letter').closest('.picker');
+    if (wrap) wrap.classList.add('picker-lg');
+  }
+
   function apply(res) {
     rows = res.rows;
     hosts = res.hosts;
@@ -18,6 +24,10 @@
     const letters = Array.from('ABCDEFGHIJKLMNOPQRSTUVWXY').filter((letter) => !hosts.some((h) => h.ref === letter));
     const select = A.q('#letter');
     select.replaceChildren(...letters.map((letter) => new Option(letter, letter)));
+    // حرف انتخاب‌شدهٔ قبلی ممکن است حالا استفاده شده باشد؛ انتخاب را روی حرف آزاد بگذار.
+    if (select.selectedIndex < 0) select.selectedIndex = letters.length ? 0 : -1;
+    bigLetters();
+    if (window.Picker) window.Picker.refresh();
     A.q('#make button').disabled = !letters.length;
     A.q('#lettersNote').textContent = letters.length
       ? 'حروف آزاد: ' + fa(letters.length) + ' حرف از ۲۵ حرف.'
@@ -115,5 +125,6 @@
     }
   });
 
+  bigLetters();
   A.bindGate(load);
 })();

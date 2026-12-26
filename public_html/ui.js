@@ -189,6 +189,10 @@
       if (item) choose(instance, Number(item.dataset.index));
     });
 
+    // کلیک و اسکرول داخل لیست به دکمه/صفحه نرسد
+    list.addEventListener('mousedown', (event) => event.stopPropagation());
+    list.addEventListener('wheel', (event) => event.stopPropagation(), { passive: true });
+
     list.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { close(instance); button.focus(); }
       if (event.key === 'Enter') { event.preventDefault(); close(instance); button.focus(); }
@@ -213,9 +217,11 @@
     if (!event.target.closest('.picker') && !event.target.closest('.picker-list')) closeAll(null);
   });
 
-  // اسکرولِ ناشی از خودِ کلیک (مثلاً جا افتادن دکمه در دید) نباید لیست را فوری ببندد.
-  const closeOnScroll = () => {
+  // اسکرولِ خودِ لیست یا اسکرول ناشی از کلیک نباید لیست را ببندد.
+  const closeOnScroll = (event) => {
     if (Date.now() - openedAt < 350) return;
+    const target = event && event.target;
+    if (target && target.closest && target.closest('.picker-list')) return;
     closeAll(null);
   };
   window.addEventListener('scroll', closeOnScroll, true);
