@@ -111,3 +111,11 @@ footer.site .org{justify-self:center;text-align:center;width:100%}
   nav.top .mark{width:56px}
   nav.top .slogan{font-size:.92rem}
 }
+
+/* ---------- بخش ورود، آخرین ورودها و مهمان بدون کد ---------- */
+.panel.entry{border-color:var(--g)}
+.panel.entry h3{margin:16px 0 6px;font-size:1rem;color:var(--soft)}
+.recent{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.recent li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--line);font-size:.95rem}
+.recent li b{color:var(--g);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);font-size:.85rem;white-space:nowrap}

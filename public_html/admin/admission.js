@@ -44,6 +44,37 @@
     return row.people.filter((p) => !p.child);
   }
 
+  /* آخرین ورودها در بخش ورود، جدا از فهرست مهمان‌ها */
+  function drawRecent() {
+    const list = A.q('#recent');
+    if (!list) return;
+    const people = [];
+    rows.forEach((row) => {
+      if (row.entered) people.push({ name: A.fullname(row), stamp: row.entered });
+      row.people.forEach((person) => {
+        if (person.entered && !person.child) people.push({ name: person.name, stamp: person.entered });
+      });
+    });
+    people.sort((a, b) => b.stamp - a.stamp);
+    list.replaceChildren();
+    if (!people.length) {
+      const item = document.createElement('li');
+      item.className = 'muted';
+      item.textContent = 'هنوز کسی وارد نشده است.';
+      list.append(item);
+      return;
+    }
+    people.slice(0, 6).forEach((person) => {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = person.name;
+      const time = document.createElement('b');
+      time.textContent = A.clock(person.stamp);
+      item.append(name, time);
+      list.append(item);
+    });
+  }
+
   function draw() {
     const text = A.clean(A.q('#search').value);
     const date = A.q('#date').value;
@@ -80,10 +111,17 @@
       const cell = (content) => tr.insertCell().append(content);
 
       cell(person.name);
-      const code = document.createElement('code');
-      code.textContent = person.code;
-      cell(code);
-      cell(main ? A.contact(row) : '—');
+      if (row.guest || !person.code) {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = 'بدون کد';
+        cell(chip);
+      } else {
+        const code = document.createElement('code');
+        code.textContent = person.code;
+        cell(code);
+      }
+      cell(main && row.phone ? A.contact(row) : '—');
 
       if (main) {
         const select = document.createElement('select');
@@ -103,13 +141,12 @@
       }
 
       cell(A.day(row.created));
-      cell(A.clock(row.created));
-      cell(person.entered ? A.clock(person.entered) : '—');
       cell(main ? row.kind : 'همراه');
       cell(main ? fa(A.kidsOf(row).length) : '—');
       cell(A.who(row, hosts));
     });
     if (window.Picker) window.Picker.enhanceAll(body);
+    drawRecent();
 
     if (!visible.length) {
       const row = body.insertRow();
@@ -129,6 +166,48 @@
   A.q('#refresh').addEventListener('click', async () => {
     if (await attempt({})) notice.textContent = 'فهرست تازه شد.';
   });
+
+  if (A.q('#familyIn')) {
+    A.q('#familyIn').addEventListener('click', async () => {
+      const input = A.q('#check input');
+      const code = A.clean(input.value);
+      if (!/^[A-Z][0-9]{3}$/.test(code)) {
+        notice.textContent = 'کد پذیرش باید یک حرف و سه رقم باشد؛ مثل A123.';
+        input.focus();
+        return;
+      }
+      input.value = code;
+      const button = A.q('#familyIn');
+      button.disabled = true;
+      const res = await attempt({ family: code });
+      button.disabled = false;
+      if (!res) return;
+      notice.textContent = res.notice || (res.changed ? 'ورود خانواده ثبت شد ✓' : 'همهٔ اعضای این خانواده قبلاً وارد شده بودند.');
+      input.value = '';
+    });
+  }
+
+  /* مهمان بدون کد: نام و نام خانوادگی و دعوت‌کنندهٔ اختیاری */
+  if (A.q('#guestForm')) {
+    A.q('#guestForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = A.q('#guestForm');
+      const out = A.q('#guestNotice');
+      const first = form.elements.gfirst.value.trim();
+      const last = form.elements.glast.value.trim();
+      if (!first || !last) {
+        out.textContent = 'نام و نام خانوادگی مهمان را بنویس.';
+        return;
+      }
+      const button = form.querySelector('button[type=submit]');
+      button.disabled = true;
+      const res = await attempt({ guest: { first, last, inviter: form.elements.ginviter.value.trim() } });
+      button.disabled = false;
+      if (!res) { out.textContent = 'ثبت مهمان انجام نشد؛ پیام بالا را ببین.'; return; }
+      form.reset();
+      out.textContent = 'مهمان بدون کد ثبت شد: ' + first + ' ' + last;
+    });
+  }
 
   A.q('#check').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -169,11 +248,11 @@
   A.q('#export').addEventListener('click', async () => {
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('پذیرش', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
-    sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'ساعت ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
+    sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
     visible.forEach(({ person, row, main }) => {
       sheet.addRow([
-        person.name, person.code, main ? 'ثبت‌کننده' : 'همراه', A.fullname(row), row.phone,
-        row.kind, A.day(row.created), A.clock(row.created), A.states[row.contacted],
+        person.name, row.guest ? 'بدون کد' : person.code, main ? 'ثبت‌کننده' : 'همراه', A.fullname(row), row.phone,
+        row.kind, A.day(row.created), A.states[row.contacted],
         A.who(row, hosts), A.kidsOf(row).length, person.entered ? A.clock(person.entered) : ''
       ]);
     });

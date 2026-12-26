@@ -49,7 +49,10 @@ try {
     umask(0077);
     $db=new PDO('sqlite:'.$dir.'/noise.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_STRINGIFY_FETCHES=>false]);
     $db->exec('PRAGMA busy_timeout=5000');
-    $db->exec('CREATE TABLE IF NOT EXISTS invites(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE,first_name TEXT NOT NULL,last_name TEXT NOT NULL,created INTEGER NOT NULL,code TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL,contacted INTEGER NOT NULL DEFAULT 0,entered INTEGER)');
+    $db->exec('CREATE TABLE IF NOT EXISTS invites(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE,first_name TEXT NOT NULL,last_name TEXT NOT NULL,created INTEGER NOT NULL,code TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL,contacted INTEGER NOT NULL DEFAULT 0,entered INTEGER,inviter TEXT)');
+    // دیتابیس‌های قبلی ستون دعوت‌کننده را ندارند؛ یک‌بار اضافه می‌شود.
+    if(!in_array('inviter',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true))
+        $db->exec('ALTER TABLE invites ADD COLUMN inviter TEXT');
     $db->exec('CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY,hits INTEGER,expires INTEGER)');
     $db->exec("CREATE TABLE IF NOT EXISTS parties(owner INTEGER PRIMARY KEY,kind TEXT,ref TEXT,pin TEXT);
     CREATE TABLE IF NOT EXISTS people(code TEXT PRIMARY KEY,owner INTEGER,name TEXT,child INTEGER,entered INTEGER,departed INTEGER);
@@ -109,7 +112,12 @@ try {
     $bucket=hash('sha256',$action.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
     run('DELETE FROM limits WHERE expires<?',[$now]);
     $hits=(int)run('SELECT hits FROM limits WHERE bucket=?',[$bucket])->fetchColumn();
-    if($hits>=($action==='rsvp'?50:($action==='survey'?40:6)))respond([],429);
+    /* پنل با رمز درست محدود نمی‌شود؛ فقط رمزهای اشتباه شمرده می‌شوند تا ثبت ورود در اوج ورود مهمان‌ها قفل نشود. */
+    if($action==='manage'&&isset($config['password'])&&is_string($config['password'])&&is_string($d['password']??null)&&hash_equals($config['password'],$d['password'])){
+        $okBucket=hash('sha256','manage-ok'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
+        run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$okBucket,$now+300]);
+        if((int)run('SELECT hits FROM limits WHERE bucket=?',[$okBucket])->fetchColumn()>600)respond([],429);
+    }elseif($hits>=($action==='rsvp'?50:($action==='survey'?40:6)))respond([],429);
     if($action==='survey'){
         if(setting('survey')!=='1')respond(['error'=>'closed'],423);
         $token=is_string($d['token']??null)&&preg_match('/^[a-f0-9]{36}$/D',$d['token'])?$d['token']:'';
@@ -159,7 +167,9 @@ try {
         $pw=$config['password']??'';
         if(!is_string($pw)||preg_match_all('/./us',$pw)<6)respond([],503);
         if(!is_string($d['password']??null)||!hash_equals($pw,$d['password'])){
-            run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$bucket,$now+300]);
+            $failBucket=hash('sha256','manage-fail'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
+            run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$failBucket,$now+300]);
+            if((int)run('SELECT hits FROM limits WHERE bucket=?',[$failBucket])->fetchColumn()>8)respond([],429);
             respond([],403);
         }
 
@@ -234,6 +244,45 @@ try {
             run('INSERT OR IGNORE INTO hosts VALUES(?,?)',[$d['host'],trim($d['label'])]);
             $notice='لینک این حرف آماده است.';
         }
+        /* ورود هم‌زمان خانواده یا گروه: ثبت‌کننده و همهٔ همراهان یک کد با هم وارد می‌شوند. */
+        if(isset($d['family'])&&is_string($d['family'])){
+            $fam=strtoupper(trim(digits($d['family'])));
+            if(!preg_match('/^[A-Z][0-9]{3}$/D',$fam))respond(['error'=>'code'],422);
+            $ownerRow=run('SELECT id,code FROM invites WHERE code=?',[$fam])->fetch();
+            if(!$ownerRow||str_starts_with((string)$ownerRow['code'],'-'))respond(['error'=>'code'],422);
+            $codes=array_merge([$ownerRow['code']],run('SELECT code FROM people WHERE owner=? AND child=0',[$ownerRow['id']])->fetchAll(PDO::FETCH_COLUMN));
+            $db->exec('BEGIN IMMEDIATE');
+            $marked=0;
+            foreach($codes as $personCode){
+                $marked+=run('UPDATE invites SET entered=? WHERE code=? AND entered IS NULL',[$now,$personCode])->rowCount();
+                $marked+=run('UPDATE people SET entered=? WHERE code=? AND child=0 AND entered IS NULL',[$now,$personCode])->rowCount();
+            }
+            $db->exec('COMMIT');
+            $changed=$marked>0;
+            $notice=$marked>0
+                ?'ورود '.strtr((string)$marked,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']).' نفر از این خانواده ثبت شد.'
+                :'همهٔ اعضای این خانواده قبلاً وارد شده بودند.';
+        }
+        /* مهمان بدون کد: فقط نام و نام خانوادگی و اگر بود نام دعوت‌کننده. */
+        if(is_array($d['guest']??null)){
+            $guest=$d['guest'];
+            $gFirst=trim((string)($guest['first']??''));
+            $gLast=trim((string)($guest['last']??''));
+            $gInviter=trim((string)($guest['inviter']??''));
+            foreach([$gFirst,$gLast] as $name){
+                if($name===''||preg_match_all('/./us',$name)>64)respond([],400);
+            }
+            if($gInviter!==''&&preg_match_all('/./us',$gInviter)>64)respond([],400);
+            $token=strtoupper(bin2hex(random_bytes(4)));
+            $db->exec('BEGIN IMMEDIATE');
+            run('INSERT INTO invites(phone,first_name,last_name,created,code,receipt,contacted,entered,inviter) VALUES(?,?,?,?,?,?,?,?,?)',
+                ['guest-'.$token,$gFirst,$gLast,$now,'-'.$token,hash('sha256',$token),2,$now,$gInviter!==''?$gInviter:null]);
+            $guestId=(int)$db->lastInsertId();
+            run('INSERT INTO parties VALUES(?,?,?,?)',[$guestId,'مهمان','','']);
+            $db->exec('COMMIT');
+            $changed=true;
+            $notice='مهمان بدون کد ثبت شد: '.$gFirst.' '.$gLast;
+        }
         if(isset($d['code'])&&preg_match('/^[A-Z][0-9]{3}$/D',$d['code'])){
             $changed=run('UPDATE invites SET entered=? WHERE code=? AND entered IS NULL',[$now,$d['code']])->rowCount()===1
                 ||run('UPDATE people SET entered=? WHERE code=? AND child=0 AND entered IS NULL',[$now,$d['code']])->rowCount()===1;
@@ -257,7 +306,13 @@ try {
             if($changed)run('INSERT INTO moves(code,stamp,direction) VALUES(?,?,?)',[$child,$now,$d['move']]);
             $db->exec('COMMIT');
         }
-        $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
+        $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref,inviter FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
+        foreach($rows as &$row){
+            // کد و شمارهٔ داخلیِ مهمان بدون کد نمایش داده نمی‌شود.
+            $row['guest']=is_string($row['code'])&&str_starts_with($row['code'],'-');
+            if($row['guest'])$row['phone']='';
+        }
+        unset($row);
         $surveyQuestions=[];
         foreach(run('SELECT id,kind,prompt,options,required,position FROM survey_questions ORDER BY position,id')->fetchAll() as $q){
             $surveyQuestions[]=['id'=>(int)$q['id'],'kind'=>$q['kind'],'prompt'=>$q['prompt'],

@@ -17,7 +17,9 @@
     database: 'باز کردن یا نوشتن دیتابیس ناموفق بود. دسترسی پوشه و فضای هاست را بررسی کنید.',
     origin: 'دامنهٔ درخواست با دامنهٔ سرور یکسان نیست.',
     version: 'نسخهٔ PHP زیردامنه را به ۸٫۳ تغییر دهید.',
+    400: 'اطلاعات فرستاده‌شده کامل یا معتبر نیست.',
     403: 'رمز درست نیست.',
+    422: 'این کد در فهرست نیست. کد پذیرش یک حرف و سه رقم است.',
     404: 'فایل api پیدا نشد. ساختار پوشه‌ها را بررسی کنید.',
     429: 'تعداد تلاش‌ها زیاد است. چند دقیقه بعد امتحان کنید.',
     500: 'خطای داخلی PHP. گزارش خطای هاست را بررسی کنید.',
@@ -99,7 +101,9 @@
   const kidsOf = (row) => row.people.filter((p) => p.child);
   const companionsOf = (row) => row.people.filter((p) => !p.child);
   const place = (person) => person.departed ? 'تحویل شده' : person.entered ? 'داخل غرفه' : 'وارد نشده';
-  const who = (row, hosts) => row.ref ? row.ref + ' — ' + ((hosts.find((h) => h.ref === row.ref) || {}).label || '') : 'عمومی';
+  const who = (row, hosts) => row.inviter
+    ? row.inviter + ' (دعوت مستقیم)'
+    : row.ref ? row.ref + ' — ' + ((hosts.find((h) => h.ref === row.ref) || {}).label || '') : 'عمومی';
   const stateClass = (person) => person.departed ? 'out' : person.entered ? 'in' : 'none';
   // رنگ هر وضعیت پیگیری: در انتظار، در حال بررسی، می‌آید، نمی‌آید، کنسل
   const tones = ['wait', 'review', 'yes', 'no', 'cancel'];
