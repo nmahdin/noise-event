@@ -10,6 +10,19 @@
 .picker-list{position:absolute;z-index:60;top:calc(100% + 4px);left:0;right:0;margin:0;padding:0;list-style:none;background:#202731;color:#faf3e6;border:1px solid var(--g,#d8fa32);border-radius:0;max-height:240px;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 0 rgba(0,0,0,.28);text-align:right}
 .picker-list.is-up{top:auto;bottom:calc(100% + 4px)}
 .picker-list li{padding:10px 14px;cursor:pointer;font-size:1rem;line-height:1.6;margin:0;color:#faf3e6;background:transparent}
+/* رنگ معنادار وضعیت‌ها (وقتی گزینه tone دارد) */
+.picker[data-tone] .picker-button{border-color:currentColor}
+.picker[data-tone=wait] .picker-button{color:#cfc7b6}
+.picker[data-tone=review] .picker-button{color:#f0c46a}
+.picker[data-tone=yes] .picker-button{color:#d8fa32}
+.picker[data-tone=no] .picker-button{color:#ff9d8a}
+.picker[data-tone=cancel] .picker-button{color:#a7aeb5}
+.picker[data-tone=cancel] .picker-button .picker-text{text-decoration:line-through}
+.picker-list li[data-tone=wait]{color:#cfc7b6}
+.picker-list li[data-tone=review]{color:#f0c46a}
+.picker-list li[data-tone=yes]{color:#d8fa32}
+.picker-list li[data-tone=no]{color:#ff9d8a}
+.picker-list li[data-tone=cancel]{color:#a7aeb5;text-decoration:line-through}
 .picker-list li:hover,.picker-list li:focus{background:#d8fa32;color:#171c23}
 .picker-list li[aria-selected=true]{background:#39424e;color:#d8fa32}
 .picker-list li[aria-selected=true]:hover,.picker-list li[aria-selected=true]:focus{background:#d8fa32;color:#171c23}

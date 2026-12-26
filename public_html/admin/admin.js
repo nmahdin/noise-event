@@ -101,6 +101,13 @@
   const place = (person) => person.departed ? 'تحویل شده' : person.entered ? 'داخل غرفه' : 'وارد نشده';
   const who = (row, hosts) => row.ref ? row.ref + ' — ' + ((hosts.find((h) => h.ref === row.ref) || {}).label || '') : 'عمومی';
   const stateClass = (person) => person.departed ? 'out' : person.entered ? 'in' : 'none';
+  // رنگ هر وضعیت پیگیری: در انتظار، در حال بررسی، می‌آید، نمی‌آید، کنسل
+  const tones = ['wait', 'review', 'yes', 'no', 'cancel'];
+  const tone = (value) => tones[Number(value)] || 'wait';
+  const toneOption = (option, value) => {
+    option.dataset.tone = tone(value);
+    return option;
+  };
   const modeText = (mode) => mode === 'ended' ? 'برنامه تمام شده؛ ثبت‌نام بسته است' : mode === 'full' ? 'تکمیل ظرفیت؛ ثبت‌نام بسته است' : 'ثبت‌نام باز است';
 
   function button(label, handler, cls) {
@@ -232,6 +239,7 @@
   global.ADMIN = {
     q, all, fa, base, url, reason, manage, bindGate, clearPassword,
     states, clock, day, clean, fullname, kidsOf, companionsOf, place, who, stateClass, modeText,
+    tones, tone, toneOption,
     button, contact, fillSelect, initScan
   };
 })(window);

@@ -15,6 +15,11 @@
     A.fillSelect(A.q('#date'), 'همهٔ تاریخ‌ها', [...new Set(rows.map((r) => A.day(r.created)))]);
     A.fillSelect(A.q('#ref'), 'همهٔ دعوت‌کنندگان', ['عمومی', ...hosts.map((h) => h.ref + ' — ' + h.label)]);
     A.fillSelect(A.q('#status'), 'همهٔ پیگیری‌ها', [2, 4, 0].map((value) => A.states[value]));
+    [...A.q('#status').options].forEach((option) => {
+      const index = A.states.indexOf(option.value);
+      if (index >= 0) A.toneOption(option, index);
+    });
+    if (window.Picker) window.Picker.refresh();
     draw();
   }
 
@@ -82,7 +87,7 @@
 
       if (main) {
         const select = document.createElement('select');
-        [2, 4, 0].forEach((value) => select.add(new Option(A.states[value], value)));
+        [2, 4, 0].forEach((value) => select.add(A.toneOption(new Option(A.states[value], value), value)));
         select.value = row.contacted;
         select.dataset.v = row.contacted;
         select.addEventListener('change', async () => {

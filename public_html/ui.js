@@ -4,6 +4,7 @@
 
   const instances = new WeakMap();
   let openedAt = 0;
+  let counter = 0;
   const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
   const indexDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
 
@@ -37,6 +38,7 @@
       const item = document.createElement('li');
       item.setAttribute('role', 'option');
       item.dataset.index = String(index);
+      if (option.dataset && option.dataset.tone) item.dataset.tone = option.dataset.tone;
       const parts = partsOf(option);
       if (parts) withCode(item, parts);
       else item.textContent = option.text;
@@ -54,6 +56,9 @@
 
   function sync(instance) {
     const chosen = instance.select.options[instance.select.selectedIndex];
+    const tone = chosen && chosen.dataset ? chosen.dataset.tone : '';
+    if (tone) instance.wrap.dataset.tone = tone;
+    else delete instance.wrap.dataset.tone;
     const parts = partsOf(chosen);
     if (parts) {
       withCode(instance.label, parts);
@@ -147,6 +152,19 @@
     instance.select.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
+  /* برچسب‌هایی که به این select اشاره می‌کنند؛ کلیک روی آن‌ها مرورگر را وادار به باز کردن لیست خودش می‌کرد. */
+  function labelsOf(select) {
+    const found = [];
+    const wrapper = select.closest ? select.closest('label') : null;
+    if (wrapper) found.push(wrapper);
+    if (select.id) {
+      document.querySelectorAll('label[for]').forEach((label) => {
+        if (label.htmlFor === select.id && !found.includes(label)) found.push(label);
+      });
+    }
+    return found;
+  }
+
   function enhance(select) {
     if (!select || instances.has(select) || select.multiple) return;
     if (select.dataset.picker === 'off') return;
@@ -164,6 +182,13 @@
     button.setAttribute('aria-haspopup', 'listbox');
     button.setAttribute('aria-expanded', 'false');
     if (select.getAttribute('aria-label')) button.setAttribute('aria-label', select.getAttribute('aria-label'));
+
+    // هر برچسبی که به select وصل بود به دکمهٔ انتخابگر وصل می‌شود تا لیست خود مرورگر باز نشود.
+    counter += 1;
+    let buttonId = (select.id || 'picker-' + counter) + '-button';
+    while (document.getElementById(buttonId) && document.getElementById(buttonId) !== button) buttonId += '-' + counter;
+    button.id = buttonId;
+    labelsOf(select).forEach((labelEl) => labelEl.setAttribute('for', buttonId));
 
     const label = document.createElement('span');
     const caret = document.createElement('i');
@@ -213,6 +238,9 @@
     });
 
     list.addEventListener('click', (event) => {
+      // کلیک داخل لیست نه به برچسب برسد و نه باعث باز شدن دوباره شود
+      event.preventDefault();
+      event.stopPropagation();
       const item = event.target.closest('li[data-index]');
       if (item) choose(instance, Number(item.dataset.index));
     });
@@ -224,6 +252,11 @@
     list.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') { close(instance); button.focus(); }
       if (event.key === 'Enter') { event.preventDefault(); close(instance); button.focus(); }
+    });
+
+    // کلیک یا فشردن ماوس روی خود select پنهان هم لیست مرورگر را باز نکند
+    ['click', 'mousedown', 'mouseup'].forEach((type) => {
+      select.addEventListener(type, (event) => { event.preventDefault(); event.stopPropagation(); });
     });
 
     buildList(instance);
