@@ -15,14 +15,13 @@
 .picker[data-tone=wait] .picker-button{color:#cfc7b6}
 .picker[data-tone=review] .picker-button{color:#f0c46a}
 .picker[data-tone=yes] .picker-button{color:#d8fa32}
-.picker[data-tone=no] .picker-button{color:#ff9d8a}
-.picker[data-tone=cancel] .picker-button{color:#a7aeb5}
-.picker[data-tone=cancel] .picker-button .picker-text{text-decoration:line-through}
+.picker[data-tone=no] .picker-button{color:#ffa94d}
+.picker[data-tone=cancel] .picker-button{color:#ff5a4d}
 .picker-list li[data-tone=wait]{color:#cfc7b6}
 .picker-list li[data-tone=review]{color:#f0c46a}
 .picker-list li[data-tone=yes]{color:#d8fa32}
-.picker-list li[data-tone=no]{color:#ff9d8a}
-.picker-list li[data-tone=cancel]{color:#a7aeb5;text-decoration:line-through}
+.picker-list li[data-tone=no]{color:#ffa94d}
+.picker-list li[data-tone=cancel]{color:#ff5a4d}
 .picker-list li:hover,.picker-list li:focus{background:#d8fa32;color:#171c23}
 .picker-list li[aria-selected=true]{background:#39424e;color:#d8fa32}
 .picker-list li[aria-selected=true]:hover,.picker-list li[aria-selected=true]:focus{background:#d8fa32;color:#171c23}

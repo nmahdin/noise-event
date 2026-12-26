@@ -44,6 +44,41 @@
     return row.people.filter((p) => !p.child);
   }
 
+  /* گزارش انتهای فهرست: هر دعوت‌کننده چند ثبت‌نام و چند نفر دارد */
+  function drawReport(list) {
+    const table = A.q('#inviterReport');
+    if (!table) return;
+    const groups = new Map();
+    list.forEach((row) => {
+      const key = A.who(row, hosts);
+      const group = groups.get(key) || { signups: 0, people: 0, present: 0 };
+      group.signups += 1;
+      group.people += 1 + companionsOf(row).length;
+      group.present += Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length;
+      groups.set(key, group);
+    });
+    const body = table.querySelector('tbody');
+    body.replaceChildren();
+    const sorted = [...groups.entries()].sort((a, b) => (b[1].people - a[1].people) || a[0].localeCompare(b[0], 'fa'));
+    sorted.forEach(([name, group]) => {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = name;
+      tr.insertCell().textContent = fa(group.signups);
+      tr.insertCell().textContent = fa(group.people);
+      tr.insertCell().textContent = fa(group.present);
+    });
+    if (!sorted.length) {
+      const tr = body.insertRow();
+      const cell = tr.insertCell();
+      cell.colSpan = 4;
+      cell.textContent = 'در این فهرست کسی نیست.';
+    }
+    const note = A.q('#inviterNote');
+    if (note) note.textContent = sorted.length
+      ? 'جمع ' + fa(sorted.length) + ' دعوت‌کننده در فهرست فعلی.'
+      : '';
+  }
+
   function draw() {
     const text = A.clean(A.q('#search').value);
     const date = A.q('#date').value;
@@ -92,7 +127,21 @@
       }
       cell(main && row.phone ? A.contact(row) : '—');
 
-      if (main) {
+      if (main && row.entered) {
+        // مهمانی که وارد شده پیگیری نمی‌خواهد؛ وضعیت فقط خواندنی نشان داده می‌شود.
+        const box = document.createElement('span');
+        box.className = 'followup-off';
+        const state = document.createElement('span');
+        state.className = 'static-state';
+        state.dataset.tone = A.tone(row.contacted);
+        state.textContent = A.states[row.contacted];
+        state.title = 'این مهمان وارد شده است؛ پیگیری غیرفعال شد.';
+        const chip = document.createElement('span');
+        chip.className = 'chip ok';
+        chip.textContent = 'وارد شده';
+        box.append(state, chip);
+        cell(box);
+      } else if (main) {
         const select = document.createElement('select');
         [2, 4, 0].forEach((value) => select.add(A.toneOption(new Option(A.states[value], value), value)));
         select.value = row.contacted;
@@ -115,6 +164,7 @@
       cell(A.who(row, hosts));
     });
     if (window.Picker) window.Picker.enhanceAll(body);
+    drawReport(list);
 
     if (!visible.length) {
       const row = body.insertRow();

@@ -272,13 +272,19 @@ try {
             foreach([$gFirst,$gLast] as $name){
                 if($name===''||preg_match_all('/./us',$name)>64)respond([],400);
             }
+            /* دعوت‌کننده از فهرست می‌آید: حرف A تا Y یا «Z» برای دعوت عمومی. */
+            $gRef=strtoupper(trim((string)($guest['ref']??'')));
+            if($gRef!==''){
+                if(!preg_match('/^[A-Z]$/D',$gRef))respond([],400);
+                if($gRef!=='Z'&&!run('SELECT ref FROM hosts WHERE ref=?',[$gRef])->fetch())respond(['error'=>'host'],422);
+            }
             if($gInviter!==''&&preg_match_all('/./us',$gInviter)>64)respond([],400);
             $token=strtoupper(bin2hex(random_bytes(4)));
             $db->exec('BEGIN IMMEDIATE');
             run('INSERT INTO invites(phone,first_name,last_name,created,code,receipt,contacted,entered,inviter) VALUES(?,?,?,?,?,?,?,?,?)',
                 ['guest-'.$token,$gFirst,$gLast,$now,'-'.$token,hash('sha256',$token),2,$now,$gInviter!==''?$gInviter:null]);
             $guestId=(int)$db->lastInsertId();
-            run('INSERT INTO parties VALUES(?,?,?,?)',[$guestId,'مهمان','','']);
+            run('INSERT INTO parties VALUES(?,?,?,?)',[$guestId,'مهمان',$gRef,'']);
             $db->exec('COMMIT');
             $changed=true;
             $notice='مهمان بدون کد ثبت شد: '.$gFirst.' '.$gLast;

@@ -119,3 +119,18 @@ footer.site .org{justify-self:center;text-align:center;width:100%}
 .recent li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--line);font-size:.95rem}
 .recent li b{color:var(--g);font-variant-numeric:tabular-nums}
 .chip{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);font-size:.85rem;white-space:nowrap}
+.chip.ok{border-color:var(--g);color:var(--g)}
+
+/* پیگیری غیرفعال برای مهمان وارد‌شده */
+.followup-off{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.static-state{padding:11px 12px;border:1px solid currentColor;opacity:.75;font-size:.95rem}
+.static-state[data-tone=wait]{color:#cfc7b6}
+.static-state[data-tone=review]{color:#f0c46a}
+.static-state[data-tone=yes]{color:#d8fa32}
+.static-state[data-tone=no]{color:#ffa94d}
+.static-state[data-tone=cancel]{color:#ff5a4d}
+
+/* گزارش دعوت‌کننده‌ها در انتهای فهرست */
+table.data.compact th,table.data.compact td{padding:7px 10px;font-size:.95rem}
+.guest-inviter{display:grid;gap:6px;flex:1 1 220px;min-width:0}
+.guest-inviter>span{font-size:.9rem;color:var(--soft)}

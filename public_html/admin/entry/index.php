@@ -49,10 +49,12 @@ require __DIR__ . '/../inc/top.php';
     <form class="bar" id="guestForm">
       <input name="gfirst" aria-label="نام مهمان" required maxlength="64" placeholder="نام" autocomplete="off">
       <input name="glast" aria-label="نام خانوادگی مهمان" required maxlength="64" placeholder="نام خانوادگی" autocomplete="off">
-      <input name="ginviter" aria-label="نام دعوت‌کننده" maxlength="64" placeholder="دعوت‌کننده (اختیاری)" autocomplete="off">
+      <label class="guest-inviter"><span>دعوت‌کننده</span>
+        <select id="ginviter" aria-label="دعوت‌کننده"></select>
+      </label>
       <button type="submit">ثبت مهمان</button>
     </form>
-    <small>برای کسی که کارت و کد ندارد؛ فقط نام و نام خانوادگی لازم است. اگر گفت چه کسی دعوتش کرده، نام دعوت‌کننده هم ثبت می‌شود. ورود این مهمان همان لحظه ثبت می‌شود.</small>
+    <small>برای کسی که کارت و کد ندارد؛ فقط نام و نام خانوادگی لازم است. دعوت‌کننده را از فهرست انتخاب کن؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
     <output id="guestNotice" role="status" aria-live="polite"></output>
   </div>
 </div>

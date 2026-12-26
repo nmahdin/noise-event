@@ -10,8 +10,26 @@
   function apply(res) {
     rows = res.rows || [];
     rows.forEach((row) => { row.people = (res.members || []).filter((p) => p.owner === row.id); });
+    fillInviters(res.hosts || []);
     countUsers();
     drawRecent();
+  }
+
+  /* دعوت‌کننده از فهرست انتخاب می‌شود؛ آخرین گزینه حرف Z برای دعوت عمومی و آزاد است. */
+  function fillInviters(hosts) {
+    const select = A.q('#ginviter');
+    if (!select) return;
+    const previous = select.value;
+    select.replaceChildren();
+    hosts.forEach((host) => select.add(new Option(host.ref + ' — ' + host.label, host.ref)));
+    const publicOption = new Option('Z — دعوت عمومی (آزاد)', 'Z');
+    publicOption.defaultSelected = true;
+    select.add(publicOption);
+    select.value = previous && [...select.options].some((option) => option.value === previous) ? previous : 'Z';
+    if (window.Picker) {
+      window.Picker.enhance(select);
+      window.Picker.refresh();
+    }
   }
 
   /* کاشی‌های این صفحه: حاضر، منتظر، نفر با کارت و مهمان بدون کد */
@@ -147,10 +165,11 @@
     }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
-    const res = await attempt({ guest: { first, last, inviter: form.elements.ginviter.value.trim() } });
+    const res = await attempt({ guest: { first, last, ref: A.q('#ginviter').value } });
     button.disabled = false;
     if (!res) { out.textContent = 'ثبت مهمان انجام نشد؛ پیام بالا را ببین.'; return; }
     form.reset();
+    A.q('#ginviter').value = 'Z';
     out.textContent = 'مهمان بدون کد ثبت شد: ' + first + ' ' + last;
   });
 

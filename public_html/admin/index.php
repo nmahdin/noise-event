@@ -51,6 +51,16 @@ require __DIR__ . '/inc/top.php';
         <tbody></tbody>
       </table>
     </div>
+    <h2>گزارش دعوت‌کننده‌ها</h2>
+    <p id="inviterNote" class="muted"></p>
+    <div class="scroll">
+      <table class="data compact" id="inviterReport">
+        <thead>
+          <tr><th>دعوت‌کننده</th><th>ثبت‌نام</th><th>نفر</th><th>حاضر</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
     <output id="notice" role="status" aria-live="polite"></output>
   </div>
 </div>
