@@ -28,6 +28,33 @@ main{padding:14px 0}
 .panel{background:var(--panel);border:1px solid var(--line);padding:18px;margin-block:14px}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block:12px}
+/* همهٔ ورودی‌ها و دکمه‌های یک ردیف هم‌ارتفاع و تراز */
+.bar.align{align-items:flex-end}
+.bar.align>input,.bar.align>select,.bar.align>.picker,.bar.align>button,.bar.align>.btn{height:48px}
+.bar.align>.picker .picker-button{height:48px;padding-block:0;display:flex;align-items:center}
+.inline-field{display:grid;gap:4px}
+.inline-field>span{font-size:.9rem;color:var(--soft)}
+
+/* فرم چندستونه با لیبل بالای هر فیلد و دکمهٔ هم‌تراز */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin-block:12px}
+.form-row .field>span{font-size:.9rem;color:var(--soft)}
+.form-row .field>input,.form-row .field>select,.form-row .field .picker{width:100%}
+.form-row .field-action>span{visibility:hidden}
+.form-row .field-action>button{width:100%;height:48px}
+.form-row .field>input,.form-row .field .picker-button{height:48px}
+.form-row .field .picker-button{padding-block:0;display:flex;align-items:center}
+
+/* باکس گزارش دعوت‌کننده‌ها */
+.report-panel{border-color:var(--g)}
+.report-panel h2{margin-block-end:6px}
+table.data td.num{font-variant-numeric:tabular-nums;text-align:center}
+table.data td.num.ok{color:var(--g)}
+table.data td.num.warn{color:#ffa94d}
+table.data .share-cell{min-width:150px}
+table.data .share-bar{display:block;height:10px;background:var(--panel2);border:1px solid var(--line);margin-block-end:4px}
+table.data .share-bar i{display:block;height:100%;background:var(--g)}
+table.data tfoot th,table.data tfoot td{border-top:2px solid var(--g);font-weight:700;color:var(--ink);text-align:start}
+table.data tfoot td{font-variant-numeric:tabular-nums}
 button,.btn{font:1rem/1.55 light,sans-serif;border:1px solid transparent;padding:11px 16px;background:var(--g);color:#171c23;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;border-radius:0}
 button:hover,.btn:hover{background:#fff8e9}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}

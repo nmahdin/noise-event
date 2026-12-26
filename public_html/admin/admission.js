@@ -44,38 +44,82 @@
     return row.people.filter((p) => !p.child);
   }
 
-  /* گزارش انتهای فهرست: هر دعوت‌کننده چند ثبت‌نام و چند نفر دارد */
+  /* گزارش پایان فهرست: شمار ثبت‌نام، نفر، حاضر، واردنشده، کودک و نسبت حضور هر دعوت‌کننده */
   function drawReport(list) {
     const table = A.q('#inviterReport');
     if (!table) return;
     const groups = new Map();
     list.forEach((row) => {
       const key = A.who(row, hosts);
-      const group = groups.get(key) || { signups: 0, people: 0, present: 0 };
+      const group = groups.get(key) || { signups: 0, people: 0, present: 0, kids: 0 };
       group.signups += 1;
       group.people += 1 + companionsOf(row).length;
       group.present += Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length;
+      group.kids += A.kidsOf(row).length;
       groups.set(key, group);
     });
+
+    const total = { signups: 0, people: 0, present: 0, kids: 0 };
     const body = table.querySelector('tbody');
+    const foot = table.querySelector('tfoot');
     body.replaceChildren();
-    const sorted = [...groups.entries()].sort((a, b) => (b[1].people - a[1].people) || a[0].localeCompare(b[0], 'fa'));
+    foot.replaceChildren();
+
+    const sorted = [...groups.entries()]
+      .sort((a, b) => (b[1].people - a[1].people) || a[0].localeCompare(b[0], 'fa'));
+
     sorted.forEach(([name, group]) => {
+      const absent = Math.max(0, group.people - group.present);
+      const share = group.people ? Math.round((group.present / group.people) * 100) : 0;
+      total.signups += group.signups;
+      total.people += group.people;
+      total.present += group.present;
+      total.kids += group.kids;
+
       const tr = body.insertRow();
       tr.insertCell().textContent = name;
       tr.insertCell().textContent = fa(group.signups);
       tr.insertCell().textContent = fa(group.people);
-      tr.insertCell().textContent = fa(group.present);
+      const present = tr.insertCell();
+      present.className = 'num ok';
+      present.textContent = fa(group.present);
+      const absentCell = tr.insertCell();
+      absentCell.className = 'num' + (absent ? ' warn' : '');
+      absentCell.textContent = fa(absent);
+      tr.insertCell().textContent = fa(group.kids);
+      const shareCell = tr.insertCell();
+      shareCell.className = 'share-cell';
+      const bar = document.createElement('span');
+      bar.className = 'share-bar';
+      const fill = document.createElement('i');
+      fill.style.width = share + '%';
+      bar.append(fill);
+      const label = document.createElement('b');
+      label.textContent = fa(share) + '٪';
+      shareCell.append(bar, label);
     });
+
     if (!sorted.length) {
       const tr = body.insertRow();
       const cell = tr.insertCell();
-      cell.colSpan = 4;
+      cell.colSpan = 7;
+      cell.className = 'detail';
       cell.textContent = 'در این فهرست کسی نیست.';
+    } else {
+      const tr = foot.insertRow();
+      tr.insertCell().textContent = 'جمع ' + fa(sorted.length) + ' دعوت‌کننده';
+      tr.insertCell().textContent = fa(total.signups);
+      tr.insertCell().textContent = fa(total.people);
+      tr.insertCell().textContent = fa(total.present);
+      tr.insertCell().textContent = fa(Math.max(0, total.people - total.present));
+      tr.insertCell().textContent = fa(total.kids);
+      const share = total.people ? Math.round((total.present / total.people) * 100) : 0;
+      tr.insertCell().textContent = fa(share) + '٪';
     }
+
     const note = A.q('#inviterNote');
     if (note) note.textContent = sorted.length
-      ? 'جمع ' + fa(sorted.length) + ' دعوت‌کننده در فهرست فعلی.'
+      ? 'بر مبنای فهرست فعلی؛ با هر صافی تازه می‌شود.'
       : '';
   }
 
@@ -164,6 +208,7 @@
       }
 
       cell(A.day(row.created));
+      cell(person.entered ? A.clock(person.entered) : '—');
       cell(main ? row.kind : 'همراه');
       cell(main ? fa(A.kidsOf(row).length) : '—');
       cell(A.who(row, hosts));

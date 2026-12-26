@@ -29,8 +29,10 @@ require __DIR__ . '/../inc/top.php';
 
   <div class="panel entry" id="entryPanel">
     <h2>ورود مهمان‌ها</h2>
-    <form class="bar" id="check">
-      <input aria-label="کد پذیرش" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
+    <form class="bar align" id="check">
+      <label class="inline-field"><span>کد پذیرش</span>
+        <input aria-label="کد پذیرش" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
+      </label>
       <button type="submit">ثبت ورود یک نفر</button>
       <button type="button" id="familyIn">ثبت ورود همهٔ خانواده</button>
       <button type="button" class="ghost" id="scan">اسکن با دوربین</button>
@@ -46,13 +48,20 @@ require __DIR__ . '/../inc/top.php';
 
   <div class="panel">
     <h2>ثبت مهمان بدون کد</h2>
-    <form class="bar" id="guestForm">
-      <input name="gfirst" aria-label="نام مهمان" required maxlength="64" placeholder="نام" autocomplete="off">
-      <input name="glast" aria-label="نام خانوادگی مهمان" required maxlength="64" placeholder="نام خانوادگی" autocomplete="off">
-      <label class="guest-inviter"><span>دعوت‌کننده</span>
+    <form class="form-row" id="guestForm">
+      <label class="field"><span>نام</span>
+        <input name="gfirst" required maxlength="64" placeholder="نام مهمان" autocomplete="off">
+      </label>
+      <label class="field"><span>نام خانوادگی</span>
+        <input name="glast" required maxlength="64" placeholder="نام خانوادگی مهمان" autocomplete="off">
+      </label>
+      <label class="field"><span>دعوت‌کننده</span>
         <select id="ginviter" aria-label="دعوت‌کننده"></select>
       </label>
-      <button type="submit">ثبت مهمان</button>
+      <div class="field field-action">
+        <span aria-hidden="true">&nbsp;</span>
+        <button type="submit">ثبت مهمان</button>
+      </div>
     </form>
     <small>برای کسی که کارت و کد ندارد؛ فقط نام و نام خانوادگی لازم است. دعوت‌کننده را از فهرست انتخاب کن؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
     <output id="guestNotice" role="status" aria-live="polite"></output>

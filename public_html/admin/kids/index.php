@@ -43,11 +43,20 @@ require __DIR__ . '/../inc/top.php';
 
   <div class="panel">
     <h2>ثبت کودک مهمان</h2>
-    <form class="bar" id="guestKid">
-      <input name="kfirst" aria-label="نام کودک" required maxlength="64" placeholder="نام کودک" autocomplete="off">
-      <input name="klast" aria-label="نام خانوادگی کودک" required maxlength="64" placeholder="نام خانوادگی کودک" autocomplete="off">
-      <input name="kphone" aria-label="شمارهٔ تماس همراه" required maxlength="14" inputmode="numeric" placeholder="شمارهٔ تماس همراه" autocomplete="off">
-      <button type="submit">ثبت کودک مهمان</button>
+    <form class="form-row" id="guestKid">
+      <label class="field"><span>نام کودک</span>
+        <input name="kfirst" required maxlength="64" placeholder="نام" autocomplete="off">
+      </label>
+      <label class="field"><span>نام خانوادگی کودک</span>
+        <input name="klast" required maxlength="64" placeholder="نام خانوادگی" autocomplete="off">
+      </label>
+      <label class="field"><span>شمارهٔ تماس همراه</span>
+        <input name="kphone" required maxlength="14" inputmode="numeric" placeholder="09121234567" autocomplete="off">
+      </label>
+      <div class="field field-action">
+        <span aria-hidden="true">&nbsp;</span>
+        <button type="submit">ثبت کودک مهمان</button>
+      </div>
     </form>
     <small>برای کودکی که از قبل ثبت‌نام نشده است. نام و نام خانوادگی کودک و شمارهٔ تماس همراه را بنویس؛ کد سه‌رقمی خودکار ساخته می‌شود و بعد از ثبت می‌شود ورود/تحویلش را همین‌جا ثبت کرد. اگر همین شماره قبلاً پرونده داشته باشد، کودک به همان پرونده اضافه می‌شود.</small>
     <output id="guestKidNotice" role="status" aria-live="polite"></output>

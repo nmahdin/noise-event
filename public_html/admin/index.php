@@ -7,7 +7,6 @@ $pageScript = 'admin/admission.js';
 require __DIR__ . '/inc/top.php';
 ?>
 <h1>مهمان‌ها</h1>
-<p class="muted">فهرست ثبت‌نام‌ها، پیگیری و خروجی اکسل این‌جاست. ثبت ورود صفحهٔ جدا دارد: <a href="entry/">پذیرش</a>. کودکان هم در <a href="kids/">غرفه کودک</a> هستند.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -50,23 +49,30 @@ require __DIR__ . '/inc/top.php';
         <thead>
           <tr>
             <th>نام</th><th>کد</th><th>شماره</th><th>پیگیری</th><th>تاریخ ثبت</th>
-            <th>نوع</th><th>کودکان</th><th>دعوت‌کننده</th>
+            <th>ساعت ورود</th><th>نوع</th><th>کودکان</th><th>دعوت‌کننده</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
+    <output id="notice" role="status" aria-live="polite"></output>
+  </div>
+
+  <div class="panel report-panel" id="reportPanel">
     <h2>گزارش دعوت‌کننده‌ها</h2>
     <p id="inviterNote" class="muted"></p>
     <div class="scroll">
       <table class="data compact" id="inviterReport">
         <thead>
-          <tr><th>دعوت‌کننده</th><th>ثبت‌نام</th><th>نفر</th><th>حاضر</th></tr>
+          <tr>
+            <th>دعوت‌کننده</th><th>ثبت‌نام</th><th>نفر</th><th>حاضر</th><th>وارد نشده</th><th>کودک</th><th>نسبت حضور</th>
+          </tr>
         </thead>
         <tbody></tbody>
+        <tfoot></tfoot>
       </table>
     </div>
-    <output id="notice" role="status" aria-live="polite"></output>
+    <output id="reportNotice" role="status" aria-live="polite"></output>
   </div>
 </div>
 <?php require __DIR__ . '/inc/bottom.php'; ?>
