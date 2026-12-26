@@ -278,15 +278,28 @@
   const findList = A.q('#findList');
   const MAX_RESULTS = 8;
 
+  /* نام یا شماره که پیدا شد، همراهان و کودکان همان خانواده هم در فهرست می‌آیند. */
   function matches(needle) {
     const found = [];
+    const seen = new Set();
     const digits = A.latin(needle).replace(/[^0-9]/g, '');
     const hitPhone = (row) => digits.length >= 3 && A.latin(row.phone).replace(/[^0-9]/g, '').includes(digits);
+    const push = (hit) => {
+      const key = hit.person ? hit.person.code : hit.row.code;
+      if (seen.has(key)) return;
+      seen.add(key);
+      found.push(hit);
+    };
     rows.forEach((row) => {
-      if (A.clean(A.fullname(row)).includes(needle) || hitPhone(row)) found.push({ row, person: null });
-      row.people.forEach((person) => {
-        if (A.clean(person.name).includes(needle)) found.push({ row, person });
-      });
+      const headMatch = A.clean(A.fullname(row)).includes(needle) || hitPhone(row);
+      const matchedMembers = row.people.filter((person) => A.clean(person.name).includes(needle));
+      if (headMatch) push({ row, person: null });
+      matchedMembers.forEach((person) => push({ row, person }));
+      /* سرپرست و بقیهٔ همان خانواده: همراه‌ها و کودکان */
+      if (headMatch || matchedMembers.length) {
+        if (!headMatch) push({ row, person: null });
+        row.people.forEach((person) => push({ row, person }));
+      }
     });
     return found;
   }
@@ -338,8 +351,9 @@
       const person = hit.person;
       const name = person ? person.name : A.fullname(hit.row);
       const code = person ? person.code : hit.row.code;
+      const head = A.fullname(hit.row);
       const role = person
-        ? (person.child ? 'کودک' : 'همراه')
+        ? (person.child ? 'کودکِ ' : 'همراهِ ') + head
         : (hit.row.people.length ? 'سرپرست خانواده' : hit.row.kind);
       const entered = person ? person.entered : hit.row.entered;
 
