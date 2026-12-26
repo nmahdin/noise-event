@@ -64,6 +64,18 @@ try {
     CREATE TABLE IF NOT EXISTS survey_values(answer INTEGER NOT NULL,question INTEGER NOT NULL,value TEXT NOT NULL,PRIMARY KEY(answer,question));
     CREATE UNIQUE INDEX IF NOT EXISTS survey_code ON survey_answers(code) WHERE code IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS survey_token ON survey_answers(token) WHERE token IS NOT NULL");
+    /* همراه‌های قدیمی که نامشان فقط «همراه ۱» بود، نام سرپرست را می‌گیرند؛ فقط یک‌بار. */
+    if(setting('companion_names')===''){
+        $adultsRows=run('SELECT p.code,p.name,i.first_name,i.last_name FROM people p JOIN invites i ON i.id=p.owner WHERE p.child=0')->fetchAll();
+        foreach($adultsRows as $row){
+            $name=trim((string)$row['name']);
+            if(!preg_match('/^همراه\s+[۰-۹0-9]+$/uD',$name))continue;
+            $full=trim($row['first_name'].' '.$row['last_name']);
+            if($full==='')continue;
+            run('UPDATE people SET name=? WHERE code=?',[$name.' '.$full,$row['code']]);
+        }
+        run("INSERT INTO settings VALUES('companion_names','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+    }
     if($action==='check')respond(['ok'=>true]);
     // سؤال‌های پیش‌فرض فقط یک‌بار ساخته می‌شوند؛ بعد از آن مدیر آزاد است هر سؤالی بسازد.
     if(setting('survey_seeded')===''){
@@ -424,8 +436,9 @@ try {
     $kind=$d['kind']??'فردی';
     $count=$d["count"]??(is_array($d["guests"]??[])?count($d["guests"]??[]):0);
     if(!is_int($count)||$count<0||$count>49)respond([],400);
+    /* نام همراه‌ها با نام و نام خانوادگی سرپرست ذخیره می‌شود: «همراه ۱ سارا احمدی». */
     $adults=[];
-    for($i=1;$i<=$count;$i++)$adults[]='همراه '.strtr((string)$i,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']);
+    for($i=1;$i<=$count;$i++)$adults[]='همراه '.strtr((string)$i,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']).' '.$first.' '.$last;
     $kids=$d['kids']??[];
     if(!is_array($adults)||!is_array($kids)||!in_array($kind,['فردی','خانوادگی و گروهی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
     foreach($kids as $n){
