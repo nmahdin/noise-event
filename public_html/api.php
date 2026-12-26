@@ -12,7 +12,7 @@ function respond(array $data=[], int $status=200): void {
 if ($_SERVER['REQUEST_METHOD']!=='POST'||explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!=='application/json') respond([],403);
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'],['https://'.$_SERVER['HTTP_HOST'],'http://'.$_SERVER['HTTP_HOST']],true)) respond(['error'=>'origin'],403);
 $action=$_GET['action']??'';
-if(!in_array($action,['manage','rsvp','check'],true))respond([],404);
+if(!in_array($action,['manage','rsvp','check','cards'],true))respond([],404);
 $d=json_decode(file_get_contents('php://input',false,null,0,8192),true);
 if(!is_array($d))respond([],400);
 $dir=dirname(__DIR__).'/noise-private';
@@ -34,7 +34,7 @@ try {
     if(!is_writable($dir)||(file_exists($dir.'/noise.sqlite')&&!is_writable($dir.'/noise.sqlite')))respond(['error'=>'write'],503);
     if($action==='manage'||$action==='check'){
         $pw=$config['password']??'';
-        if(!is_string($pw)||strlen($pw)<12)respond(['error'=>'password'],503);
+        if(!is_string($pw)||preg_match_all('/./us',$pw)<6)respond(['error'=>'password'],503);
     }
     umask(0077);
     $db=new PDO('sqlite:'.$dir.'/noise.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_STRINGIFY_FETCHES=>false]);
@@ -50,10 +50,10 @@ try {
     $bucket=hash('sha256',$action.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
     run('DELETE FROM limits WHERE expires<?',[$now]);
     $hits=(int)run('SELECT hits FROM limits WHERE bucket=?',[$bucket])->fetchColumn();
-    if($hits>=($action==='manage'?6:50))respond([],429);
+    if($hits>=($action==='rsvp'?50:6))respond([],429);
     if($action==='manage'){
         $pw=$config['password']??'';
-        if(!is_string($pw)||strlen($pw)<12)respond([],503);
+        if(!is_string($pw)||preg_match_all('/./us',$pw)<6)respond([],503);
         if(!is_string($d['password']??null)||!hash_equals($pw,$d['password'])){
             run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$bucket,$now+300]);
             respond([],403);
@@ -76,9 +76,9 @@ try {
             $child=$d['child']??'';
             if(!preg_match('/^[0-9]{3}$/D',$child)||!in_array($d['move'],['in','out'],true)||($d['verified']??false)!==true)respond([],400);
             $db->exec('BEGIN IMMEDIATE');
-            $k=run('SELECT p.*,g.pin FROM people p JOIN parties g ON p.owner=g.owner WHERE p.child=1 AND p.code=?',[$child])->fetch();
+            $k=run('SELECT p.* FROM people p WHERE p.child=1 AND p.code=?',[$child])->fetch();
             if(!$k)$notice='کودک پیدا نشد.';
-            elseif(!hash_equals($k['pin'],(string)($d['pin']??'')))$notice='رمز سرپرست مطابقت ندارد. تحویل انجام نشود.';
+
             elseif($d['move']==='in'&&!$k['entered']||$d['move']==='in'&&$k['departed']){
                 run('UPDATE people SET entered=?,departed=NULL WHERE code=?',[$now,$child]);
                 $changed=true;$notice='ورود کودک ثبت شد.';
@@ -92,6 +92,24 @@ try {
         $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
         respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'changed'=>$changed,'notice'=>$notice]);
     }
+    function ticket($id,$name,$code,$existing){
+        $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();
+        $lines=['خیابان کلاهدوز، خیابان دیباجی جنوبی','روبه‌روی پارک ارغوان، حسینیه ابن‌رضا'];
+        respond(compact('name','code','members','existing','lines')+['address'=>implode('، ',$lines),'map'=>'https://nshn.ir/sbvQJ1PxRcxE']);
+    }
+    if($action==='cards'){
+        $phone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($d['phone']??''))));
+        $code=strtoupper(trim(digits((string)($d['code']??''))));
+        if(!preg_match('/^09[0-9]{9}$/D',$phone)||!preg_match('/^[A-Z][0-9]{3}$/D',$code))respond([],400);
+        $target=hash('sha256','cards-phone'.$phone.intdiv($now,300));
+        foreach([$bucket,$target] as $limit){
+            run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$limit,$now+300]);
+            if(run('SELECT hits FROM limits WHERE bucket=?',[$limit])->fetchColumn()>6)respond([],429);
+        }
+        $r=run('SELECT id,first_name,last_name FROM invites WHERE phone=? AND code=?',[$phone,$code])->fetch();
+        if(!$r)respond([],403);
+        ticket($r['id'],$r['first_name'].' '.$r['last_name'],$code,true);
+    }
     foreach(['first','last','phone','token'] as $key)if(!is_string($d[$key]??null))respond([],400);
     $first=trim($d['first']);$last=trim($d['last']);
     foreach([$first,$last] as $name)if(!preg_match("/^\\p{L}[\\p{L}\\p{M} ‌'-]{1,64}$/uD",$name))respond([],400);
@@ -101,9 +119,13 @@ try {
     $receipt=hash('sha256',$d['token']);
 
     $kind=$d['kind']??'فردی';
-    $adults=$d['guests']??[];$kids=$d['kids']??[];
-    if(!is_array($adults)||!is_array($kids)||!in_array($kind,['فردی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
-    foreach(array_merge($adults,$kids) as $n)if(!is_string($n)||!preg_match('/^\p{L}[\p{L}\p{M} ‌-]{1,64}$/uD',$n))respond([],400);
+    $count=$d["count"]??(is_array($d["guests"]??[])?count($d["guests"]??[]):0);
+    if(!is_int($count)||$count<0||$count>49)respond([],400);
+    $adults=[];
+    for($i=1;$i<=$count;$i++)$adults[]='همراه '.strtr((string)$i,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']);
+    $kids=$d['kids']??[];
+    if(!is_array($adults)||!is_array($kids)||!in_array($kind,['فردی','خانوادگی و گروهی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
+    foreach($kids as $n)if(!is_string($n)||!preg_match('/^\p{L}[\p{L}\p{M} ‌-]{1,64}$/uD',$n))respond([],400);
     $ref=$d['ref']??'';
     if(!is_string($ref)||!preg_match('/^[A-Z]$/D',$ref))$ref='';
     $db->exec('BEGIN IMMEDIATE');
@@ -123,17 +145,14 @@ try {
         $code=nextCode(false);
         run('INSERT INTO invites(phone,first_name,last_name,code,created,receipt) VALUES(?,?,?,?,?,?)',[$phone,$first,$last,$code,$now,$receipt]);
         $id=(int)$db->lastInsertId();
-        run('INSERT INTO parties VALUES(?,?,?,?)',[$id,$kind,$ref,$kids?(string)random_int(100000,999999):'']);
+        run('INSERT INTO parties VALUES(?,?,?,?)',[$id,$kind,$ref,'']);
         foreach([$adults,$kids] as $idx=>$names)foreach($names as $n)
             run('INSERT INTO people(code,owner,name,child) VALUES(?,?,?,?)',[nextCode((bool)$idx),$id,$n,$idx]);
     }else{
         if(!hash_equals($r['receipt'],$receipt)||$r['first_name']!==$first||$r['last_name']!==$last){$db->exec('ROLLBACK');respond([],409);}
         $id=$r['id'];$code=$r['code'];
     }
-    $pin=run('SELECT pin FROM parties WHERE owner=?',[$id])->fetchColumn();
-    $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();
     $db->exec('COMMIT');
-    $lines=['خیابان کلاهدوز، خیابان دیباجی جنوبی','روبه‌روی پارک ارغوان، حسینیه ابن‌رضا'];
-    respond(['name'=>$first.' '.$last,'code'=>$code,'pin'=>$pin,'members'=>$members,'existing'=>$existing,'address'=>implode('، ',$lines),'lines'=>$lines,'map'=>'https://nshn.ir/sbvQJ1PxRcxE']);
+    ticket($id,$first.' '.$last,$code,$existing);
 }catch(OverflowException $e){$db->exec('ROLLBACK');respond([],507);}
 catch(Throwable $e){respond(['error'=>'database'],500);}
