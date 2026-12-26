@@ -157,14 +157,8 @@ footer.site .org{justify-self:center;text-align:center;width:100%}
 .name-cell{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 table.data tr.kid-row td{background:rgba(127,176,255,.06)}
 
-/* پیگیری غیرفعال برای مهمان وارد‌شده */
+/* ورود ثبت‌شده: بدون وضعیت پیگیری */
 .followup-off{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
-.static-state{padding:11px 12px;border:1px solid currentColor;opacity:.75;font-size:.95rem}
-.static-state[data-tone=wait]{color:#cfc7b6}
-.static-state[data-tone=review]{color:#f0c46a}
-.static-state[data-tone=yes]{color:#d8fa32}
-.static-state[data-tone=no]{color:#ffa94d}
-.static-state[data-tone=cancel]{color:#ff5a4d}
 
 /* گزارش دعوت‌کننده‌ها در انتهای فهرست */
 table.data.compact th,table.data.compact td{padding:7px 10px;font-size:.95rem}

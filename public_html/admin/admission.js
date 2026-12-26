@@ -51,8 +51,7 @@
     const groups = new Map();
     list.forEach((row) => {
       const key = A.who(row, hosts);
-      const group = groups.get(key) || { signups: 0, people: 0, present: 0, kids: 0, kidsPresent: 0 };
-      group.signups += 1;
+      const group = groups.get(key) || { people: 0, present: 0, kids: 0, kidsPresent: 0 };
       group.people += 1 + companionsOf(row).length;
       group.present += Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length;
       group.kids += A.kidsOf(row).length;
@@ -61,7 +60,7 @@
       groups.set(key, group);
     });
 
-    const total = { signups: 0, people: 0, present: 0, kids: 0 };
+    const total = { people: 0, present: 0, kids: 0 };
     const body = table.querySelector('tbody');
     const foot = table.querySelector('tfoot');
     body.replaceChildren();
@@ -75,22 +74,21 @@
       const here = group.present + group.kidsPresent;
       const absent = Math.max(0, everyone - here);
       const share = everyone ? Math.round((here / everyone) * 100) : 0;
-      total.signups += group.signups;
       total.people += group.people;
       total.kids += group.kids;
       total.present += group.present + group.kidsPresent;
 
       const tr = body.insertRow();
       tr.insertCell().textContent = name;
-      tr.insertCell().textContent = fa(group.signups);
+      tr.insertCell().textContent = fa(everyone);
       tr.insertCell().textContent = fa(group.people);
+      tr.insertCell().textContent = fa(group.kids);
       const present = tr.insertCell();
       present.className = 'num ok';
       present.textContent = fa(here);
       const absentCell = tr.insertCell();
       absentCell.className = 'num' + (absent ? ' warn' : '');
       absentCell.textContent = fa(absent);
-      tr.insertCell().textContent = fa(group.kids);
       const shareCell = tr.insertCell();
       shareCell.className = 'share-cell';
       const bar = document.createElement('span');
@@ -113,18 +111,18 @@
       const tr = foot.insertRow();
       const everyone = total.people + total.kids;
       tr.insertCell().textContent = 'جمع ' + fa(sorted.length) + ' دعوت‌کننده';
-      tr.insertCell().textContent = fa(total.signups);
+      tr.insertCell().textContent = fa(everyone);
       tr.insertCell().textContent = fa(total.people);
+      tr.insertCell().textContent = fa(total.kids);
       tr.insertCell().textContent = fa(total.present);
       tr.insertCell().textContent = fa(Math.max(0, everyone - total.present));
-      tr.insertCell().textContent = fa(total.kids);
       const share = everyone ? Math.round((total.present / everyone) * 100) : 0;
       tr.insertCell().textContent = fa(share) + '٪';
     }
 
     const note = A.q('#inviterNote');
     if (note) note.textContent = sorted.length
-      ? 'ثبت‌نام: تعداد پرونده — نفر: ثبت‌کننده و همراهان — کودک: جدا — حاضر و وارد نشده: همهٔ آدم‌ها با کودکان. بر مبنای فهرست فعلی و با هر صافی تازه می‌شود.'
+      ? 'افراد = سرپرست + همراه + کودک — بزرگسال = سرپرست و همراه — حاضر و وارد نشده روی همهٔ افراد حساب می‌شود. بر مبنای فهرست فعلی و با هر صافی تازه می‌شود.'
       : '';
   }
 
@@ -148,12 +146,14 @@
       + companionsOf(row).filter((p) => p.entered).length
       + A.kidsOf(row).filter((p) => p.entered).length, 0);
     const kids = list.reduce((sum, row) => sum + A.kidsOf(row).length, 0);
+    const expected = people + kids;
     A.q('#countSignups').textContent = fa(list.length);
-    A.q('#countPeople').textContent = fa(people);
+    if (A.q('#countExpected')) A.q('#countExpected').textContent = fa(expected);
+    if (A.q('#countAdults')) A.q('#countAdults').textContent = fa(people);
     A.q('#countIn').textContent = fa(present);
     A.q('#countKids').textContent = fa(kids);
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام — ' + fa(people)
-      + ' نفر — ' + fa(present) + ' حاضر — ' + fa(kids) + ' کودک (ورودشان در غرفه)';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام — ' + fa(expected)
+      + ' نفر (' + fa(people) + ' بزرگسال و ' + fa(kids) + ' کودک) — ' + fa(present) + ' حاضر';
 
     visible = [];
     list.forEach((row) => {
@@ -198,19 +198,15 @@
       }
       cell(main && row.phone ? A.contact(row) : '—');
 
-      if (main && row.entered) {
-        // مهمانی که وارد شده پیگیری نمی‌خواهد؛ وضعیت فقط خواندنی نشان داده می‌شود.
+      if (person.entered) {
+        // هر کسی که وارد شده، دیگر وضعیت پیگیری ندارد؛ فقط «وارد شده» می‌ماند.
         const box = document.createElement('span');
         box.className = 'followup-off';
-        const state = document.createElement('span');
-        state.className = 'static-state';
-        state.dataset.tone = A.tone(row.contacted);
-        state.textContent = A.states[row.contacted];
-        state.title = 'این مهمان وارد شده است؛ پیگیری غیرفعال شد.';
         const chip = document.createElement('span');
         chip.className = 'chip ok';
         chip.textContent = 'وارد شده';
-        box.append(state, chip);
+        chip.title = 'ورود این نفر ثبت شده است؛ وضعیت پیگیری نمایش داده نمی‌شود.';
+        box.append(chip);
         cell(box);
       } else if (main) {
         const select = document.createElement('select');

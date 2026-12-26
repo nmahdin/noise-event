@@ -20,10 +20,11 @@ require __DIR__ . '/inc/top.php';
 
 <div id="desk" hidden>
   <div class="tiles">
-    <div class="tile" title="هر پرونده (هر شمارهٔ ثبت‌شده) یک ثبت‌نام است، حتی اگر همراه داشته باشد."><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
-    <div class="tile" title="ثبت‌کننده + همراهان: کسانی که کد کارت دارند. کودکان این‌جا نمی‌آیند."><b id="countPeople">۰</b><span>نفر با کارت</span></div>
+    <div class="tile" title="تعداد پرونده؛ هر شمارهٔ ثبت‌شده یک ثبت‌نام است، حتی اگر همراه و کودک داشته باشد."><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
+    <div class="tile" title="همهٔ کسانی که قرار است بیایند: سرپرست + همراه + کودک."><b id="countExpected">۰</b><span>افراد</span></div>
+    <div class="tile" title="سرپرست‌ها و همراه‌ها، یعنی بزرگسال‌هایی که کد کارت دارند."><b id="countAdults">۰</b><span>بزرگسال</span></div>
+    <div class="tile" title="کودکان ثبت‌شده؛ ورودشان در غرفهٔ کودک ثبت می‌شود."><b id="countKids">۰</b><span>کودک</span></div>
     <div class="tile" title="همهٔ حاضرها؛ کودکانِ واردشدهٔ غرفه هم شمرده می‌شوند."><b id="countIn">۰</b><span>حاضر شده</span></div>
-    <div class="tile" title="کودکان ثبت‌شده در پرونده‌ها؛ ورودشان در غرفهٔ کودک ثبت می‌شود."><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
   </div>
   <p><small id="rsvpMode"></small></p>
 
@@ -32,8 +33,8 @@ require __DIR__ . '/inc/top.php';
       <input type="search" id="search" aria-label="جست‌وجو" placeholder="نام، شماره یا کد">
       <select id="date" aria-label="تاریخ ثبت"></select>
       <select id="ref" aria-label="دعوت‌کننده"></select>
-      <select id="status" aria-label="وضعیت پیگیری">
-        <option value="">همهٔ پیگیری‌ها</option>
+      <select id="status" aria-label="وضعیت">
+        <option value="">همهٔ وضعیت‌ها</option>
       </select>
       <select id="presence" aria-label="وضعیت حضور">
         <option value="">همهٔ مهمان‌ها</option>
@@ -48,7 +49,7 @@ require __DIR__ . '/inc/top.php';
       <table class="data">
         <thead>
           <tr>
-            <th>نام</th><th>کد</th><th>شماره</th><th>پیگیری</th><th>تاریخ ثبت</th>
+            <th>نام</th><th>کد</th><th>شماره</th><th>وضعیت</th><th>تاریخ ثبت</th>
             <th>ساعت ورود</th><th>نوع</th><th>کودکان</th><th>دعوت‌کننده</th>
           </tr>
         </thead>
@@ -66,12 +67,12 @@ require __DIR__ . '/inc/top.php';
         <thead>
           <tr>
             <th>دعوت‌کننده</th>
-            <th title="تعداد پرونده‌ها (هر شمارهٔ ثبت‌شده یک ثبت‌نام است)">ثبت‌نام</th>
-            <th title="ثبت‌کننده + همراهان؛ کودکان این‌جا نیستند">نفر</th>
+            <th title="همهٔ کسانی که با این دعوت‌کننده قرار است بیایند: سرپرست + همراه + کودک">افراد</th>
+            <th title="سرپرست‌ها و همراه‌ها؛ کسانی که کد کارت دارند">بزرگسال</th>
+            <th title="کودکان ثبت‌شده در پرونده‌های این دعوت‌کننده">کودک</th>
             <th title="همهٔ کسانی که وارد شده‌اند، همراه کودکان">حاضر</th>
             <th title="همهٔ کسانی که وارد نشده‌اند، همراه کودکان">وارد نشده</th>
-            <th title="کودکان ثبت‌شده در پرونده‌های این دعوت‌کننده">کودک</th>
-            <th title="حاضر تقسیم بر (نفر + کودک)">نسبت حضور</th>
+            <th title="حاضر تقسیم بر افراد">نسبت حضور</th>
           </tr>
         </thead>
         <tbody></tbody>
