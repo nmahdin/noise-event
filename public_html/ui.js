@@ -12,6 +12,24 @@
     return option ? option.text : '';
   }
 
+  /* گزینه‌ای که هم برچسب دارد هم کد (dataset.label + dataset.code) کدش جدا و درشت نوشته می‌شود. */
+  function partsOf(option) {
+    const data = option && option.dataset;
+    if (!data || !data.label || !data.code) return null;
+    return { label: data.label, code: data.code };
+  }
+
+  function withCode(node, parts) {
+    const text = document.createElement('span');
+    text.className = 'picker-text';
+    text.textContent = parts.label;
+    const code = document.createElement('b');
+    code.className = 'picker-code';
+    code.textContent = parts.code;
+    node.replaceChildren(text, code);
+    node.classList.add('has-code');
+  }
+
   function buildList(instance) {
     const { select, list } = instance;
     list.replaceChildren();
@@ -19,7 +37,9 @@
       const item = document.createElement('li');
       item.setAttribute('role', 'option');
       item.dataset.index = String(index);
-      item.textContent = option.text;
+      const parts = partsOf(option);
+      if (parts) withCode(item, parts);
+      else item.textContent = option.text;
       if (option.disabled) item.setAttribute('aria-disabled', 'true');
       if (index === select.selectedIndex) item.setAttribute('aria-selected', 'true');
       list.append(item);
@@ -33,7 +53,15 @@
   }
 
   function sync(instance) {
-    instance.label.textContent = labelOf(instance.select) || 'انتخاب کن';
+    const chosen = instance.select.options[instance.select.selectedIndex];
+    const parts = partsOf(chosen);
+    if (parts) {
+      withCode(instance.label, parts);
+    } else {
+      instance.label.classList.remove('has-code');
+      instance.label.replaceChildren();
+      instance.label.textContent = labelOf(instance.select) || 'انتخاب کن';
+    }
     Array.from(instance.list.children).forEach((item) => {
       const selected = Number(item.dataset.index) === instance.select.selectedIndex;
       if (selected) item.setAttribute('aria-selected', 'true');

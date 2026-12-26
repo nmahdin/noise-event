@@ -17,4 +17,10 @@
 .picker-list .picker-empty{padding:10px 14px;color:#c9c4b8;cursor:default;background:none}
 .picker-lg .picker-button{font-size:1.25rem;font-weight:700;letter-spacing:.04em}
 .picker-lg .picker-list li{font-size:1.25rem;font-weight:700;letter-spacing:.04em}
+/* کد کارت: جدا از برچسب، درشت و خوانا */
+.picker-list li.has-code{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.picker-button .has-code{display:inline-flex;align-items:baseline;gap:10px}
+.picker-code{font:800 1.2rem/1.2 noise,monospace;letter-spacing:.1em;color:inherit;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.picker-lg .picker-code{font-size:1.5rem;letter-spacing:.14em}
+.picker-lg .picker-list li.has-code .picker-text{font-size:1.05rem;font-weight:700}
 [hidden]{display:none!important}

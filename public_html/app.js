@@ -144,7 +144,11 @@
     x.fillStyle = '#171c23';
     const qr = global.ticketQR ? global.ticketQR(member.code) : [];
     qr.forEach((row, i) => row.forEach((v, j) => { if (v) x.fillRect(290 + j * 20, 510 + i * 20, 20, 20); }));
-    x.direction = 'ltr'; line(member.code, 1120, 'bold 116px monospace'); x.direction = 'rtl';
+    x.direction = 'ltr';
+    if ('letterSpacing' in x) x.letterSpacing = '14px';
+    line(member.code, 1122, 'bold 140px monospace');
+    if ('letterSpacing' in x) x.letterSpacing = '0px';
+    x.direction = 'rtl';
     const lines = cardLabels(ticket, member);
     line(lines[0], 1210, '40px light');
     line(lines[1], 1270, '40px light');
@@ -165,7 +169,14 @@
     const list = [ticket, ...ticket.members];
     const select = ctx.select;
     select.replaceChildren();
-    list.forEach((v, i) => select.add(new Option((v.child ? 'غرفه — ' : '') + v.name + ' — ' + v.code, i)));
+    list.forEach((v, i) => {
+      const label = (v.child ? 'غرفه کودک — ' : '') + v.name;
+      const option = new Option(label + ' — ' + v.code, i);
+      if (option.dataset) { option.dataset.label = label; option.dataset.code = v.code; }
+      select.add(option);
+    });
+    const pickWrap = select.closest ? select.closest('.picker') : null;
+    if (pickWrap) pickWrap.classList.add('picker-lg');
     if (global.Picker) global.Picker.refresh();
     select.onchange = () => {
       const member = list[Number(select.value)] || list[0];
