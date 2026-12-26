@@ -22,7 +22,7 @@ require __DIR__ . '/inc/top.php';
   <div class="tiles">
     <div class="tile" title="هر پرونده (هر شمارهٔ ثبت‌شده) یک ثبت‌نام است، حتی اگر همراه داشته باشد."><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
     <div class="tile" title="ثبت‌کننده + همراهان: کسانی که کد کارت دارند. کودکان این‌جا نمی‌آیند."><b id="countPeople">۰</b><span>نفر با کارت</span></div>
-    <div class="tile" title="کسانی از فهرست فعلی که ورودشان ثبت شده است."><b id="countIn">۰</b><span>حاضر شده</span></div>
+    <div class="tile" title="همهٔ حاضرها؛ کودکانِ واردشدهٔ غرفه هم شمرده می‌شوند."><b id="countIn">۰</b><span>حاضر شده</span></div>
     <div class="tile" title="کودکان ثبت‌شده در پرونده‌ها؛ ورودشان در غرفهٔ کودک ثبت می‌شود."><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
   </div>
   <p><small id="rsvpMode"></small></p>
@@ -65,7 +65,13 @@ require __DIR__ . '/inc/top.php';
       <table class="data compact" id="inviterReport">
         <thead>
           <tr>
-            <th>دعوت‌کننده</th><th>ثبت‌نام</th><th>نفر</th><th>حاضر</th><th>وارد نشده</th><th>کودک</th><th>نسبت حضور</th>
+            <th>دعوت‌کننده</th>
+            <th title="تعداد پرونده‌ها (هر شمارهٔ ثبت‌شده یک ثبت‌نام است)">ثبت‌نام</th>
+            <th title="ثبت‌کننده + همراهان؛ کودکان این‌جا نیستند">نفر</th>
+            <th title="همهٔ کسانی که وارد شده‌اند، همراه کودکان">حاضر</th>
+            <th title="همهٔ کسانی که وارد نشده‌اند، همراه کودکان">وارد نشده</th>
+            <th title="کودکان ثبت‌شده در پرونده‌های این دعوت‌کننده">کودک</th>
+            <th title="حاضر تقسیم بر (نفر + کودک)">نسبت حضور</th>
           </tr>
         </thead>
         <tbody></tbody>

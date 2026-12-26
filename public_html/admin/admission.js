@@ -51,11 +51,13 @@
     const groups = new Map();
     list.forEach((row) => {
       const key = A.who(row, hosts);
-      const group = groups.get(key) || { signups: 0, people: 0, present: 0, kids: 0 };
+      const group = groups.get(key) || { signups: 0, people: 0, present: 0, kids: 0, kidsPresent: 0 };
       group.signups += 1;
       group.people += 1 + companionsOf(row).length;
       group.present += Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length;
       group.kids += A.kidsOf(row).length;
+      // کودکان هم در «حاضر» و «وارد نشده» شمرده می‌شوند
+      group.kidsPresent += A.kidsOf(row).filter((p) => p.entered).length;
       groups.set(key, group);
     });
 
@@ -69,12 +71,14 @@
       .sort((a, b) => (b[1].people - a[1].people) || a[0].localeCompare(b[0], 'fa'));
 
     sorted.forEach(([name, group]) => {
-      const absent = Math.max(0, group.people - group.present);
-      const share = group.people ? Math.round((group.present / group.people) * 100) : 0;
+      const everyone = group.people + group.kids;
+      const here = group.present + group.kidsPresent;
+      const absent = Math.max(0, everyone - here);
+      const share = everyone ? Math.round((here / everyone) * 100) : 0;
       total.signups += group.signups;
       total.people += group.people;
-      total.present += group.present;
       total.kids += group.kids;
+      total.present += group.present + group.kidsPresent;
 
       const tr = body.insertRow();
       tr.insertCell().textContent = name;
@@ -82,7 +86,7 @@
       tr.insertCell().textContent = fa(group.people);
       const present = tr.insertCell();
       present.className = 'num ok';
-      present.textContent = fa(group.present);
+      present.textContent = fa(here);
       const absentCell = tr.insertCell();
       absentCell.className = 'num' + (absent ? ' warn' : '');
       absentCell.textContent = fa(absent);
@@ -107,19 +111,20 @@
       cell.textContent = 'در این فهرست کسی نیست.';
     } else {
       const tr = foot.insertRow();
+      const everyone = total.people + total.kids;
       tr.insertCell().textContent = 'جمع ' + fa(sorted.length) + ' دعوت‌کننده';
       tr.insertCell().textContent = fa(total.signups);
       tr.insertCell().textContent = fa(total.people);
       tr.insertCell().textContent = fa(total.present);
-      tr.insertCell().textContent = fa(Math.max(0, total.people - total.present));
+      tr.insertCell().textContent = fa(Math.max(0, everyone - total.present));
       tr.insertCell().textContent = fa(total.kids);
-      const share = total.people ? Math.round((total.present / total.people) * 100) : 0;
+      const share = everyone ? Math.round((total.present / everyone) * 100) : 0;
       tr.insertCell().textContent = fa(share) + '٪';
     }
 
     const note = A.q('#inviterNote');
     if (note) note.textContent = sorted.length
-      ? 'بر مبنای فهرست فعلی؛ با هر صافی تازه می‌شود.'
+      ? 'ثبت‌نام: تعداد پرونده — نفر: ثبت‌کننده و همراهان — کودک: جدا — حاضر و وارد نشده: همهٔ آدم‌ها با کودکان. بر مبنای فهرست فعلی و با هر صافی تازه می‌شود.'
       : '';
   }
 
@@ -138,7 +143,10 @@
     );
 
     const people = list.reduce((sum, row) => sum + 1 + companionsOf(row).length, 0);
-    const present = list.reduce((sum, row) => sum + Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length, 0);
+    const present = list.reduce((sum, row) => sum
+      + Number(!!row.entered)
+      + companionsOf(row).filter((p) => p.entered).length
+      + A.kidsOf(row).filter((p) => p.entered).length, 0);
     const kids = list.reduce((sum, row) => sum + A.kidsOf(row).length, 0);
     A.q('#countSignups').textContent = fa(list.length);
     A.q('#countPeople').textContent = fa(people);
