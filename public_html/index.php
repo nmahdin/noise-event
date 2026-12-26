@@ -20,8 +20,6 @@ require __DIR__ . '/inc/top.php';
     </figure>
   </section>
 
-  <div class="notice" id="inviteBanner" hidden></div>
-
   <section class="block" id="paths">
     <h2>مسیرت را انتخاب کن</h2>
     <p>هر مسیر یک فرم جدا دارد؛ فقط همان را پر کن که به تو مربوط است.</p>

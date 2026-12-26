@@ -15,7 +15,7 @@ require __DIR__ . '/inc/top.php';
     <input id="pin" type="password" autocomplete="current-password" required placeholder="رمز مدیریت" style="flex:1 1 200px">
     <button type="submit">ورود</button>
   </div>
-  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود؛ بین بخش‌های مدیریت دوباره پرسیده نمی‌شود.</small>
+  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود.</small>
   <output id="gateOutput" role="status" aria-live="polite"></output>
 </form>
 

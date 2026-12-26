@@ -37,3 +37,4 @@ header('Content-Type: text/html; charset=utf-8');
   </a>
 </nav>
 <div id="rsvpBanner" class="notice warn" role="status" hidden></div>
+<div id="inviteBanner" class="notice" hidden></div>

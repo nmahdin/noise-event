@@ -15,7 +15,8 @@ $action=$_GET['action']??'';
 if(!in_array($action,['manage','rsvp','check','cards','host','status'],true))respond([],404);
 $d=json_decode(file_get_contents('php://input',false,null,0,8192),true);
 if(!is_array($d))respond([],400);
-$dir=dirname(__DIR__).'/noise-private';
+// api در public_html/api/index.php است؛ دو پله بالا یعنی ریشهٔ پروژه که noise-private کنارش است.
+$dir=dirname(__DIR__,2).'/noise-private';
 function run(string $query,array $args=[]):PDOStatement {
     global $db;
     $stmt=$db->prepare($query);
