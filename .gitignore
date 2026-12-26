@@ -1,0 +1,17 @@
+/noise-private/*
+!/noise-private/config.example.php
+**/config.php
+.env
+.env.*
+*.sqlite*
+*.db*
+*.sql
+*.log
+*.csv
+*.xlsx
+*.zip
+*.bak
+.DS_Store
+.vscode/
+.idea/
+node_modules/
