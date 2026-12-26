@@ -12,7 +12,7 @@ function respond(array $data=[], int $status=200): void {
 if ($_SERVER['REQUEST_METHOD']!=='POST'||explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!=='application/json') respond([],403);
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'],['https://'.$_SERVER['HTTP_HOST'],'http://'.$_SERVER['HTTP_HOST']],true)) respond(['error'=>'origin'],403);
 $action=$_GET['action']??'';
-if(!in_array($action,['manage','rsvp','check','cards'],true))respond([],404);
+if(!in_array($action,['manage','rsvp','check','cards','host'],true))respond([],404);
 $d=json_decode(file_get_contents('php://input',false,null,0,8192),true);
 if(!is_array($d))respond([],400);
 $dir=dirname(__DIR__).'/noise-private';
@@ -47,6 +47,15 @@ try {
     CREATE TABLE IF NOT EXISTS hosts(ref TEXT PRIMARY KEY,label TEXT)");
     if($action==='check')respond(['ok'=>true]);
     $now=time();
+    if($action==='host'){
+        $refHost=strtoupper(trim((string)($d['ref']??'')));
+        if(!preg_match('/^[A-Z]$/D',$refHost))respond([],400);
+        $lim=hash('sha256','host'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
+        run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$lim,$now+300]);
+        if((int)run('SELECT hits FROM limits WHERE bucket=?',[$lim])->fetchColumn()>60)respond([],429);
+        $label=run('SELECT label FROM hosts WHERE ref=?',[$refHost])->fetchColumn();
+        respond(['ref'=>$refHost,'label'=>is_string($label)?$label:null]);
+    }
     $bucket=hash('sha256',$action.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
     run('DELETE FROM limits WHERE expires<?',[$now]);
     $hits=(int)run('SELECT hits FROM limits WHERE bucket=?',[$bucket])->fetchColumn();
