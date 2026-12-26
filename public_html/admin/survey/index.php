@@ -61,24 +61,27 @@ require __DIR__ . '/../inc/top.php';
 
     <dialog id="questionDialog" aria-labelledby="questionDialogTitle">
       <h2 id="questionDialogTitle">سؤال تازه</h2>
-      <form id="addQuestion" novalidate>
-        <div class="bar">
-          <select id="kind" aria-label="نوع سؤال">
+      <form id="addQuestion" class="dialog-form" novalidate>
+        <label class="field"><span>نوع سؤال</span>
+          <select id="kind">
             <option value="rating">امتیاز ۱ تا ۵</option>
             <option value="choice">چندگزینه‌ای</option>
             <option value="text">متن آزاد</option>
           </select>
-          <input id="prompt" type="text" maxlength="160" placeholder="متن سؤال" aria-label="متن سؤال" style="flex:1 1 240px">
-        </div>
-        <div class="bar">
-          <input id="options" type="text" maxlength="300" placeholder="گزینه‌ها با «،» جدا شوند" aria-label="گزینه‌ها" hidden style="flex:1 1 240px">
-        </div>
+        </label>
+        <label class="field"><span>متن سؤال</span>
+          <input id="prompt" type="text" maxlength="160" placeholder="مثلاً: بازی توجه چقدر جذاب بود؟">
+        </label>
+        <label class="field" id="optionsField" hidden><span>گزینه‌ها</span>
+          <input id="options" type="text" maxlength="300" placeholder="پذیرش، بازی توجه، غرفه کودک">
+          <small>دست‌کم دو گزینه و جدا شده با «،».</small>
+        </label>
         <label class="check"><input type="checkbox" id="required"><span>پاسخ اجباری</span></label>
-        <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه با «،» جدا کن.</small>
         <div class="bar">
           <button type="submit" id="addQuestionBtn">ذخیرهٔ سؤال</button>
           <button type="button" class="ghost" id="cancelEdit">انصراف</button>
         </div>
+        <output id="formNotice" role="status" aria-live="polite"></output>
       </form>
     </dialog>
   </div>

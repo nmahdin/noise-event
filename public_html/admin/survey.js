@@ -16,6 +16,8 @@
   const cancelEdit = A.q('#cancelEdit');
   const dialog = A.q('#questionDialog');
   const dialogTitle = A.q('#questionDialogTitle');
+  const formNotice = A.q('#formNotice');
+  const optionsField = A.q('#optionsField');
 
   const KINDS = { rating: 'امتیاز ۱ تا ۵', choice: 'چندگزینه‌ای', text: 'متن آزاد' };
   let state = { open: false, questions: [], answers: [] };
@@ -168,6 +170,7 @@
     dialogTitle.textContent = 'سؤال تازه';
     addButton.textContent = 'ذخیرهٔ سؤال';
     questionNotice.textContent = '';
+    formNotice.textContent = '';
     openDialog();
   }
 
@@ -181,6 +184,7 @@
     dialogTitle.textContent = 'ویرایش سؤال';
     addButton.textContent = 'ذخیرهٔ ویرایش';
     questionNotice.textContent = '';
+    formNotice.textContent = '';
     openDialog();
   }
 
@@ -194,28 +198,32 @@
   }
 
   function syncKind() {
-    optionsInput.hidden = kind.value !== 'choice';
+    optionsField.hidden = kind.value !== 'choice';
   }
 
   kind.addEventListener('change', syncKind);
   A.q('#newQuestion').addEventListener('click', startNew);
-  cancelEdit.addEventListener('click', () => { stopEdit(); closeDialog(); });
+  cancelEdit.addEventListener('click', () => { stopEdit(); formNotice.textContent = ''; closeDialog(); });
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) { stopEdit(); formNotice.textContent = ''; closeDialog(); }
+  });
 
   A.q('#addQuestion').addEventListener('submit', async (event) => {
     event.preventDefault();
     const prompt = promptInput.value.trim();
     if (prompt.length < 3) {
-      questionNotice.textContent = 'متن سؤال را کامل بنویس (دست‌کم ۳ نویسه).';
+      formNotice.textContent = 'متن سؤال را کامل بنویس (دست‌کم ۳ نویسه).';
       promptInput.focus();
       return;
     }
     const options = optionsInput.value.split(/[،,\n]/).map((part) => part.trim()).filter(Boolean);
     if (kind.value === 'choice' && options.length < 2) {
-      questionNotice.textContent = 'برای سؤال چندگزینه‌ای دست‌کم دو گزینه با «،» جدا کن.';
+      formNotice.textContent = 'برای سؤال چندگزینه‌ای دست‌کم دو گزینه با «،» جدا کن.';
       optionsInput.focus();
       return;
     }
     addButton.disabled = true;
+    formNotice.textContent = '';
     const res = await attempt({
       surveyQuestion: {
         id: editing || undefined,
@@ -231,7 +239,7 @@
       stopEdit();
       closeDialog();
     } else {
-      questionNotice.textContent = 'ذخیره نشد. اگر این سؤال پاسخ دارد، نوعش را نمی‌شود عوض کرد.';
+      formNotice.textContent = 'ذخیره نشد. اگر این سؤال پاسخ دارد، نوعش را نمی‌شود عوض کرد.';
     }
   });
 

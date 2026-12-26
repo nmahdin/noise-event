@@ -3,6 +3,7 @@
   'use strict';
 
   const instances = new WeakMap();
+  let openedAt = 0;
   const valueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
   const indexDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'selectedIndex');
 
@@ -42,10 +43,12 @@
 
   function close(instance) {
     if (!instance.open) return;
+    const list = instance.list;
     instance.open = false;
-    instance.list.hidden = true;
-    instance.list.removeAttribute('style');
-    instance.wrap.append(instance.list);
+    list.hidden = true;
+    list.removeAttribute('style');
+    list.classList.remove('is-up');
+    if (list.parentNode !== instance.wrap) instance.wrap.append(list);
     instance.wrap.classList.remove('is-open');
     instance.button.setAttribute('aria-expanded', 'false');
   }
@@ -57,28 +60,53 @@
     });
   }
 
+  /* آیا جدول یا کادر اسکرول‌داری جلوی دیده شدن لیست را می‌گیرد؟ */
+  function clipped(select) {
+    let node = select.parentElement;
+    while (node && node !== document.body && node !== document.documentElement) {
+      if (node.tagName === 'DIALOG') return null;
+      const style = window.getComputedStyle(node);
+      if (/(auto|scroll|hidden)/.test(style.overflow + style.overflowY + style.overflowX)) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
   function open(instance) {
     closeAll(instance);
     const list = instance.list;
-    const rect = instance.button.getBoundingClientRect();
+    const button = instance.button;
     instance.open = true;
+    openedAt = Date.now();
     list.hidden = false;
-    // لیست بیرون از جدول‌های اسکرول‌دار و صفحه‌های بریده‌شده باز می‌شود
-    document.body.append(list);
-    list.style.position = 'fixed';
-    list.style.left = Math.round(rect.left) + 'px';
-    list.style.width = Math.round(rect.width) + 'px';
-    list.style.right = 'auto';
-    const spaceBelow = window.innerHeight - rect.bottom;
-    if (spaceBelow < 170 && rect.top > spaceBelow) {
-      list.style.top = Math.max(8, Math.round(rect.top - Math.min(240, list.scrollHeight) - 6)) + 'px';
-    } else {
-      list.style.top = Math.round(rect.bottom + 4) + 'px';
-    }
     instance.wrap.classList.add('is-open');
-    instance.button.setAttribute('aria-expanded', 'true');
+    button.setAttribute('aria-expanded', 'true');
+    list.classList.remove('is-up');
+
+    // در پاپ‌آپ (dialog) لیست همان‌جا داخل خودش باز می‌شود؛ بیرون از dialog در لایهٔ غیرفعال می‌افتاد.
+    if (clipped(instance.select)) {
+      const rect = button.getBoundingClientRect();
+      document.body.append(list);
+      list.style.position = 'fixed';
+      list.style.left = Math.round(rect.left) + 'px';
+      list.style.right = 'auto';
+      list.style.top = 'auto';
+      list.style.bottom = 'auto';
+      list.style.width = Math.max(120, Math.round(rect.width)) + 'px';
+      const spaceBelow = window.innerHeight - rect.bottom;
+      if (spaceBelow < 180 && rect.top > spaceBelow) {
+        list.style.top = Math.max(8, Math.round(rect.top - Math.min(240, list.scrollHeight) - 6)) + 'px';
+      } else {
+        list.style.top = Math.round(rect.bottom + 4) + 'px';
+      }
+    } else {
+      instance.wrap.append(list);
+      const rect = button.getBoundingClientRect();
+      if (rect.bottom + 260 > window.innerHeight && rect.top > 260) list.classList.add('is-up');
+    }
+
     const selected = list.querySelector('[aria-selected="true"]');
-    if (selected) selected.scrollIntoView({ block: 'nearest' });
+    if (selected && selected.scrollIntoView) selected.scrollIntoView({ block: 'nearest' });
   }
 
   function choose(instance, index) {
@@ -185,8 +213,13 @@
     if (!event.target.closest('.picker') && !event.target.closest('.picker-list')) closeAll(null);
   });
 
-  window.addEventListener('scroll', () => closeAll(null), true);
-  window.addEventListener('resize', () => closeAll(null));
+  // اسکرولِ ناشی از خودِ کلیک (مثلاً جا افتادن دکمه در دید) نباید لیست را فوری ببندد.
+  const closeOnScroll = () => {
+    if (Date.now() - openedAt < 350) return;
+    closeAll(null);
+  };
+  window.addEventListener('scroll', closeOnScroll, true);
+  window.addEventListener('resize', closeOnScroll);
 
   document.addEventListener('DOMContentLoaded', () => enhanceAll());
 
