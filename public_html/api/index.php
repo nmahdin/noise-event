@@ -122,8 +122,6 @@ try {
             if(run('SELECT id FROM survey_answers WHERE code=?',[$code])->fetch())respond(['error'=>'done'],409);
         }
         if(run('SELECT id FROM survey_answers WHERE token=?',[$token])->fetch())respond(['error'=>'done'],409);
-        $ref=strtoupper(trim((string)($d['ref']??'')));
-        if(!preg_match('/^[A-Z]$/D',$ref))$ref='';
         $raw=is_array($d['answers']??null)?$d['answers']:[];
         $given=[];
         foreach($raw as $key=>$value)$given[(int)$key]=$value;
@@ -151,7 +149,7 @@ try {
         if(!$values)respond(['error'=>'answer'],400);
         run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$bucket,$now+300]);
         $db->exec('BEGIN IMMEDIATE');
-        run('INSERT INTO survey_answers(created,code,ref,token) VALUES(?,?,?,?)',[$now,$code!==''?$code:null,$ref!==''?$ref:null,$token]);
+        run('INSERT INTO survey_answers(created,code,ref,token) VALUES(?,?,NULL,?)',[$now,$code!==''?$code:null,$token]);
         $id=(int)$db->lastInsertId();
         foreach($values as $question=>$value)run('INSERT INTO survey_values(answer,question,value) VALUES(?,?,?)',[$id,$question,(string)$value]);
         $db->exec('COMMIT');
@@ -270,8 +268,8 @@ try {
             $values[(int)$v['answer']][]=['question'=>(int)$v['question'],'value'=>$v['value']];
         }
         $surveyAnswers=[];
-        foreach(run('SELECT id,created,code,ref FROM survey_answers ORDER BY id DESC')->fetchAll() as $a){
-            $surveyAnswers[]=['id'=>(int)$a['id'],'created'=>(int)$a['created'],'code'=>$a['code'],'ref'=>$a['ref'],'values'=>$values[(int)$a['id']]??[]];
+        foreach(run('SELECT id,created,code FROM survey_answers ORDER BY id DESC')->fetchAll() as $a){
+            $surveyAnswers[]=['id'=>(int)$a['id'],'created'=>(int)$a['created'],'code'=>$a['code'],'values'=>$values[(int)$a['id']]??[]];
         }
         respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'survey'=>['open'=>setting('survey')==='1','questions'=>$surveyQuestions,'answers'=>$surveyAnswers],'changed'=>$changed,'notice'=>$notice]);
     }

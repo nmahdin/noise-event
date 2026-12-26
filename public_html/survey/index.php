@@ -6,7 +6,6 @@ require __DIR__ . '/../inc/top.php';
 ?>
 <main id="main">
   <div class="narrow">
-    <p class="crumbs"><a href="<?= $root ?>">صفحهٔ اول</a> ← نظرسنجی</p>
 
     <h1>نظرت دربارهٔ نویز</h1>
     <p class="lead">چند سؤال کوتاه، کمتر از یک دقیقه. پاسخ‌ها فقط برای بهتر شدن برنامهٔ بعدی خوانده می‌شوند.</p>

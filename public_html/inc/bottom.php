@@ -1,20 +1,12 @@
 <?php
-if (!isset($title)) {
+if (!isset($title, $root)) {
     http_response_code(404);
     exit;
 }
-$root = $root ?? './';
-?>
+?></main>
 <footer class="site">
-  <span>نویز · جمعه ۲۵ دی ۱۴۰۵ · حضور از ساعت ۱۸:۰۰</span>
+  <span>نویز — جمعه ۲۵ دی ۱۴۰۵ — حضور از ساعت ۱۸:۰۰</span>
   <span>برگزارکننده: <a href="https://momtad.morvarid-daron.ir/" target="_blank" rel="noopener">گروه ممتد</a></span>
-  <nav aria-label="پیوند صفحه‌ها">
-    <a href="<?= $root ?>">صفحهٔ اول</a>
-    <a href="<?= $root ?>register/">پذیرش</a>
-    <a href="<?= $root ?>kids/">غرفه کودک</a>
-    <a href="<?= $root ?>game/">بازی توجه</a>
-    <a href="<?= $root ?>lookup/">کارت‌های من</a>
-  </nav>
 </footer>
 <script src="<?= $asset('ui.js') ?>"></script>
 <script src="<?= $asset('app.js') ?>"></script>

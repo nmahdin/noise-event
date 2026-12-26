@@ -14,6 +14,8 @@
   const requiredInput = A.q('#required');
   const addButton = A.q('#addQuestionBtn');
   const cancelEdit = A.q('#cancelEdit');
+  const dialog = A.q('#questionDialog');
+  const dialogTitle = A.q('#questionDialogTitle');
 
   const KINDS = { rating: 'امتیاز ۱ تا ۵', choice: 'چندگزینه‌ای', text: 'متن آزاد' };
   let state = { open: false, questions: [], answers: [] };
@@ -145,6 +147,30 @@
     });
   }
 
+  function openDialog() {
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    promptInput.focus();
+  }
+
+  function closeDialog() {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  function startNew() {
+    editing = 0;
+    kind.value = 'rating';
+    promptInput.value = '';
+    optionsInput.value = '';
+    requiredInput.checked = false;
+    syncKind();
+    dialogTitle.textContent = 'سؤال تازه';
+    addButton.textContent = 'ذخیرهٔ سؤال';
+    questionNotice.textContent = '';
+    openDialog();
+  }
+
   function startEdit(question) {
     editing = question.id;
     kind.value = question.kind;
@@ -152,10 +178,10 @@
     optionsInput.value = question.options.join('، ');
     requiredInput.checked = question.required === true;
     syncKind();
+    dialogTitle.textContent = 'ویرایش سؤال';
     addButton.textContent = 'ذخیرهٔ ویرایش';
-    cancelEdit.hidden = false;
-    questionNotice.textContent = 'در حال ویرایش سؤال: ' + question.prompt;
-    promptInput.focus();
+    questionNotice.textContent = '';
+    openDialog();
   }
 
   function stopEdit() {
@@ -163,8 +189,8 @@
     promptInput.value = '';
     optionsInput.value = '';
     requiredInput.checked = false;
-    addButton.textContent = 'افزودن سؤال';
-    cancelEdit.hidden = true;
+    dialogTitle.textContent = 'سؤال تازه';
+    addButton.textContent = 'ذخیرهٔ سؤال';
   }
 
   function syncKind() {
@@ -172,7 +198,8 @@
   }
 
   kind.addEventListener('change', syncKind);
-  cancelEdit.addEventListener('click', () => { stopEdit(); questionNotice.textContent = ''; });
+  A.q('#newQuestion').addEventListener('click', startNew);
+  cancelEdit.addEventListener('click', () => { stopEdit(); closeDialog(); });
 
   A.q('#addQuestion').addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -202,6 +229,7 @@
     if (res) {
       questionNotice.textContent = res.notice || 'سؤال ذخیره شد.';
       stopEdit();
+      closeDialog();
     } else {
       questionNotice.textContent = 'ذخیره نشد. اگر این سؤال پاسخ دارد، نوعش را نمی‌شود عوض کرد.';
     }
@@ -248,7 +276,7 @@
         const line = document.createElement('p');
         line.className = 'muted';
         line.textContent = stats.count
-          ? 'میانگین ' + decimal(stats.average) + ' از ۵ · ' + A.fa(stats.count) + ' پاسخ'
+          ? 'میانگین ' + decimal(stats.average) + ' از ۵ — ' + A.fa(stats.count) + ' پاسخ'
           : 'هنوز پاسخ امتیازی ندارد.';
         box.append(line);
         if (stats.count) {
@@ -306,7 +334,7 @@
     return state.answers.filter((answer) => {
       if (who === 'code' && !answer.code) return false;
       if (who === 'anon' && answer.code) return false;
-      const haystack = A.clean([answer.code || '', answer.ref || '', ...(answer.values || []).map((v) => v.value)].join(' '));
+      const haystack = A.clean([answer.code || '', ...(answer.values || []).map((v) => v.value)].join(' '));
       return haystack.includes(text);
     });
   }
@@ -316,7 +344,7 @@
     const head = table.tHead;
     head.replaceChildren();
     const headRow = head.insertRow();
-    ['زمان ثبت', 'کد پذیرش', 'دعوت‌کننده'].forEach((label) => {
+    ['زمان ثبت', 'کد پذیرش'].forEach((label) => {
       const th = document.createElement('th');
       th.textContent = label;
       headRow.append(th);
@@ -343,7 +371,6 @@
         anon.textContent = 'بی‌نام';
         cell(anon);
       }
-      cell(answer.ref || '—');
       const values = valuesOf(answer);
       state.questions.forEach((question) => {
         const value = values[question.id];
@@ -355,14 +382,14 @@
     if (!rows.length) {
       const tr = body.insertRow();
       const td = tr.insertCell();
-      td.colSpan = 3 + state.questions.length;
+      td.colSpan = 2 + state.questions.length;
       td.className = 'detail';
       td.textContent = state.answers.length ? 'پاسخی با این صافی پیدا نشد.' : 'هنوز پاسخی ثبت نشده است.';
     }
 
     const withCode = rows.filter((answer) => answer.code).length;
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + A.fa(rows.length) + ' پاسخ · '
-      + A.fa(withCode) + ' با کد پذیرش · ' + A.fa(rows.length - withCode) + ' بی‌نام';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + A.fa(rows.length) + ' پاسخ — '
+      + A.fa(withCode) + ' با کد پذیرش — ' + A.fa(rows.length - withCode) + ' بی‌نام';
   }
 
   function drawTiles() {
@@ -402,13 +429,12 @@
   A.q('#export').addEventListener('click', async () => {
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('نظرسنجی', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
-    sheet.addRow(['زمان ثبت', 'کد پذیرش', 'دعوت‌کننده', ...state.questions.map((question) => question.prompt)]);
+    sheet.addRow(['زمان ثبت', 'کد پذیرش', ...state.questions.map((question) => question.prompt)]);
     filtered().forEach((answer) => {
       const values = valuesOf(answer);
       sheet.addRow([
         A.day(answer.created) + ' — ' + A.clock(answer.created),
         answer.code || 'بی‌نام',
-        answer.ref || '',
         ...state.questions.map((question) => {
           const value = values[question.id];
           if (value === undefined) return '';

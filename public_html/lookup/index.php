@@ -7,7 +7,6 @@ require __DIR__ . '/../inc/top.php';
 ?>
 <main id="main">
   <div class="narrow">
-    <p class="crumbs"><a href="<?= $root ?>">صفحهٔ اول</a> ← کارت‌های من</p>
 
     <h1>کارت‌های من</h1>
     <p class="lead">اگر قبلاً ثبت‌نام کرده‌ای، با کد پذیرش و همان شمارهٔ موبایل، کارت‌ها را دوباره بگیر.</p>
@@ -26,7 +25,7 @@ require __DIR__ . '/../inc/top.php';
 
     <div class="notice">
       اگر شماره یا کد را پیدا نمی‌کنی، با برگزارکننده تماس بگیر. برای ثبت‌نام تازه به
-      <a href="<?= $root ?>register/">پذیرش</a> یا <a href="<?= $root ?>kids/">غرفه کودک</a> برو.
+      <a href="<?= $root ?>register/">پذیرش</a> برو.
     </div>
   </div>
 

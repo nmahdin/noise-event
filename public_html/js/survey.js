@@ -143,12 +143,6 @@
     if (!questions.length) {
       form.querySelector('button[type=submit]').disabled = true;
     }
-    if (NOISE.ref()) {
-      const note = document.createElement('small');
-      note.className = 'detail';
-      note.textContent = 'این نظرسنجی از لینک دعوت ' + NOISE.ref() + ' باز شده است.';
-      form.append(note);
-    }
   }
 
   form.addEventListener('submit', async (event) => {
@@ -163,7 +157,7 @@
     out.textContent = '';
     const code = codeInput.value.trim().toUpperCase();
     try {
-      await NOISE.send('survey', { token, code, ref: NOISE.ref(), answers });
+      await NOISE.send('survey', { token, code, answers });
       showDone('پاسخ تو ثبت شد');
     } catch (err) {
       const reason = err && err.message;

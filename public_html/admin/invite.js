@@ -47,12 +47,6 @@
     return url.href;
   }
 
-  function surveyUrl(ref) {
-    const url = new URL(A.url('survey/'), location.href);
-    url.searchParams.set('ref', ref);
-    return url.href;
-  }
-
   async function copy(input, button) {
     try {
       await navigator.clipboard.writeText(input.value);
@@ -89,7 +83,7 @@
       name.textContent = host.label;
       const count = document.createElement('span');
       count.className = 'count';
-      count.textContent = fa(related.length) + ' ثبت‌نام · ' + fa(people) + ' نفر · ' + fa(kids) + ' کودک';
+      count.textContent = fa(related.length) + ' ثبت‌نام — ' + fa(people) + ' نفر — ' + fa(kids) + ' کودک';
       meta.append(name, document.createElement('br'), count);
 
       const input = document.createElement('input');
@@ -105,15 +99,7 @@
       open.target = '_blank';
       open.rel = 'noopener';
 
-      const survey = document.createElement('a');
-      survey.className = 'btn small ghost';
-      survey.textContent = 'نظرسنجی این دعوت';
-      survey.href = surveyUrl(host.ref);
-      survey.target = '_blank';
-      survey.rel = 'noopener';
-      survey.title = 'لینک نظرسنجی مخصوص همین دعوت‌کننده';
-
-      item.append(letter, meta, input, copyButton, open, survey);
+      item.append(letter, meta, input, copyButton, open);
       list.append(item);
     });
   }

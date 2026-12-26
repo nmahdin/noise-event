@@ -61,8 +61,8 @@
     A.q('#countIn').textContent = fa(inRoom);
     A.q('#countOut').textContent = fa(delivered);
     A.q('#countNone').textContent = fa(visible.length - inRoom - delivered);
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(visible.length) + ' کودک · ' + fa(inRoom)
-      + ' داخل غرفه · ' + fa(delivered) + ' تحویل‌شده · ' + fa(list.length) + ' خانواده';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(visible.length) + ' کودک — ' + fa(inRoom)
+      + ' داخل غرفه — ' + fa(delivered) + ' تحویل‌شده — ' + fa(list.length) + ' خانواده';
 
     const body = A.q('table.data tbody');
     body.replaceChildren();

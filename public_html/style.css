@@ -39,8 +39,8 @@ main{padding:28px 0}
 .panel+.panel{margin-block-start:18px}
 .block{margin-block:26px}
 .center{text-align:center}
-.crumbs{margin:0 0 14px;font-size:1rem}
-.crumbs a{text-decoration:none;border-bottom:1px dashed}
+.cta{margin-block:22px 10px}
+a.btn.big,button.big{font-size:1.2rem;padding:16px 32px}
 
 /* ---------- دکمه‌ها ---------- */
 button,.btn{font:1.1rem/1.6 light,sans-serif;border:1px solid transparent;padding:13px 20px;background:var(--g);color:#171c23;cursor:pointer;text-decoration:none;display:inline-block}
@@ -141,8 +141,7 @@ td.no{color:var(--bad)}
 .buzz span:nth-child(7){right:-2%;bottom:19%}
 .buzz span:nth-child(8){left:-2%;bottom:28%;transform:rotate(4deg)}
 
-footer.site{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1px solid #676b68;margin-block-start:40px;padding-block-start:16px;font-size:.95rem;color:var(--soft)}
-footer.site nav{display:flex;gap:14px;flex-wrap:wrap}
+footer.site{display:grid;gap:6px;justify-items:center;text-align:center;border-top:1px solid #676b68;margin-block-start:40px;padding-block-start:16px;font-size:.95rem;color:var(--soft)}
 footer.site a{color:var(--soft);text-decoration:none;border-bottom:1px dashed}
 footer.site a:hover{color:var(--g)}
 

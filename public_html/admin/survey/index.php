@@ -7,7 +7,7 @@ $pageScript = 'admin/survey.js';
 require __DIR__ . '/../inc/top.php';
 ?>
 <h1>نظرسنجی</h1>
-<p class="muted">سؤال‌ها را همین‌جا می‌سازی، نظرسنجی را باز و بسته می‌کنی و نتیجه‌ها را می‌بینی. لینک عمومی نظرسنجی <code>/survey/</code> است و می‌شود آن را با حرف دعوت‌کننده هم فرستاد: <code>/survey/?ref=A</code>.</p>
+<p class="muted">سؤال‌ها را همین‌جا می‌سازی، نظرسنجی را باز و بسته می‌کنی و نتیجه‌ها را می‌بینی. لینک عمومی نظرسنجی <code>/survey/</code> است.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -52,22 +52,35 @@ require __DIR__ . '/../inc/top.php';
 
   <div class="panel">
     <h2>سؤال‌ها</h2>
+    <div class="bar">
+      <button type="button" id="newQuestion">افزودن سؤال</button>
+      <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه بنویس و آن‌ها را با «،» جدا کن. حداکثر ۲۰ سؤال.</small>
+    </div>
     <div id="questionList" class="q-list"></div>
-
-    <form id="addQuestion" class="bar" novalidate>
-      <select id="kind" aria-label="نوع سؤال">
-        <option value="rating">امتیاز ۱ تا ۵</option>
-        <option value="choice">چندگزینه‌ای</option>
-        <option value="text">متن آزاد</option>
-      </select>
-      <input id="prompt" type="text" maxlength="160" placeholder="متن سؤال" aria-label="متن سؤال" style="flex:1 1 260px">
-      <input id="options" type="text" maxlength="300" placeholder="گزینه‌ها با «،» جدا شوند" aria-label="گزینه‌ها" hidden style="flex:1 1 260px">
-      <label class="check"><input type="checkbox" id="required"><span>پاسخ اجباری</span></label>
-      <button type="submit" id="addQuestionBtn">افزودن سؤال</button>
-      <button type="button" class="ghost" id="cancelEdit" hidden>انصراف از ویرایش</button>
-    </form>
-    <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه بنویس و آن‌ها را با «،» جدا کن. حداکثر ۲۰ سؤال.</small>
     <output id="questionNotice" role="status" aria-live="polite"></output>
+
+    <dialog id="questionDialog" aria-labelledby="questionDialogTitle">
+      <h2 id="questionDialogTitle">سؤال تازه</h2>
+      <form id="addQuestion" novalidate>
+        <div class="bar">
+          <select id="kind" aria-label="نوع سؤال">
+            <option value="rating">امتیاز ۱ تا ۵</option>
+            <option value="choice">چندگزینه‌ای</option>
+            <option value="text">متن آزاد</option>
+          </select>
+          <input id="prompt" type="text" maxlength="160" placeholder="متن سؤال" aria-label="متن سؤال" style="flex:1 1 240px">
+        </div>
+        <div class="bar">
+          <input id="options" type="text" maxlength="300" placeholder="گزینه‌ها با «،» جدا شوند" aria-label="گزینه‌ها" hidden style="flex:1 1 240px">
+        </div>
+        <label class="check"><input type="checkbox" id="required"><span>پاسخ اجباری</span></label>
+        <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه با «،» جدا کن.</small>
+        <div class="bar">
+          <button type="submit" id="addQuestionBtn">ذخیرهٔ سؤال</button>
+          <button type="button" class="ghost" id="cancelEdit">انصراف</button>
+        </div>
+      </form>
+    </dialog>
   </div>
 
   <div class="panel">

@@ -59,8 +59,8 @@
     A.q('#countPeople').textContent = fa(people);
     A.q('#countIn').textContent = fa(present);
     A.q('#countKids').textContent = fa(kids);
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام · ' + fa(people)
-      + ' نفر · ' + fa(present) + ' حاضر · ' + fa(kids) + ' کودک (در بخش غرفه)';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام — ' + fa(people)
+      + ' نفر — ' + fa(present) + ' حاضر — ' + fa(kids) + ' کودک (در بخش غرفه)';
 
     visible = [];
     list.forEach((row) => {

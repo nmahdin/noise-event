@@ -5,8 +5,6 @@ $pageScript = 'js/game.js';
 require __DIR__ . '/../inc/top.php';
 ?>
 <main id="main" class="game">
-  <p class="crumbs"><a href="<?= $root ?>">صفحهٔ اول</a> ← بازی</p>
-
   <section id="intro">
     <h1>حراج توجه</h1>
     <p class="lead">سه اعلان پشت سر هم می‌آید. برای هر کدام از «بودجهٔ توجهت» پیشنهاد می‌دهی و می‌بینی چقدر از حواست را برده‌اند.</p>
@@ -27,7 +25,7 @@ require __DIR__ . '/../inc/top.php';
       </ol>
       <div class="actions">
         <button class="btn primary" id="start" type="button">شروع بازی</button>
-        <a class="btn ghost" href="<?= $root ?>register/">رفتن به پذیرش</a>
+        <a class="btn ghost" href="<?= $root ?>register/">رد کردن بازی و رفتن به پذیرش</a>
       </div>
     </div>
   </section>
@@ -68,7 +66,7 @@ require __DIR__ . '/../inc/top.php';
       </div>
       <div class="actions">
         <button class="btn primary" id="next" type="button">اعلان بعدی</button>
-        <a class="btn plain" href="<?= $root ?>register/">رد کردن ادامه و رفتن به ثبت‌نام</a>
+        <a class="btn plain" href="<?= $root ?>register/">رد کردن ادامه و رفتن به پذیرش</a>
       </div>
     </div>
   </section>
@@ -92,8 +90,7 @@ require __DIR__ . '/../inc/top.php';
       <p id="reflection"></p>
       <div class="actions">
         <a class="btn primary" href="<?= $root ?>register/">ادامه برای ثبت‌نام</a>
-        <a class="btn ghost" href="<?= $root ?>kids/">ثبت کودک در غرفه</a>
-        <button class="btn plain" id="again" type="button">یک بار دیگر بازی کن</button>
+        <button class="btn ghost" id="again" type="button">یک بار دیگر بازی کن</button>
       </div>
     </div>
   </section>

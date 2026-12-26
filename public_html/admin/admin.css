@@ -93,7 +93,9 @@ dialog h2{color:var(--g)}
 .texts{display:grid;gap:8px;margin-block-start:8px}
 .texts blockquote{margin:0;padding:8px 10px;border-inline-start:3px solid var(--g);background:#1d252e;font-size:.95rem}
 .texts blockquote small{display:block;margin-block-start:4px}
-footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft)}
+dialog h2{margin-block-end:10px}
+dialog form .bar{margin-block:8px}
+footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft);display:grid;gap:6px;justify-items:center;text-align:center}
 @media(max-width:760px){
   body{width:94%}
   .scroll{max-height:none}
