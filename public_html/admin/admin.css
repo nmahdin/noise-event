@@ -153,6 +153,9 @@ footer.site .org{justify-self:center;text-align:center;width:100%}
 .recent li b{color:var(--g);font-variant-numeric:tabular-nums}
 .chip{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);font-size:.85rem;white-space:nowrap}
 .chip.ok{border-color:var(--g);color:var(--g)}
+.chip.kid{border-color:#7fb0ff;color:#7fb0ff;font-size:.78rem;padding:1px 6px}
+.name-cell{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+table.data tr.kid-row td{background:rgba(127,176,255,.06)}
 
 /* پیگیری غیرفعال برای مهمان وارد‌شده */
 .followup-off{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}

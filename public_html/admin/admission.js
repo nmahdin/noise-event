@@ -145,12 +145,13 @@
     A.q('#countIn').textContent = fa(present);
     A.q('#countKids').textContent = fa(kids);
     A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام — ' + fa(people)
-      + ' نفر — ' + fa(present) + ' حاضر — ' + fa(kids) + ' کودک (در بخش غرفه)';
+      + ' نفر — ' + fa(present) + ' حاضر — ' + fa(kids) + ' کودک (ورودشان در غرفه)';
 
     visible = [];
     list.forEach((row) => {
       visible.push({ person: { name: A.fullname(row), code: row.code, entered: row.entered }, row, main: true });
       companionsOf(row).forEach((person) => visible.push({ person, row, main: false }));
+      A.kidsOf(row).forEach((person) => visible.push({ person, row, main: false, kid: true }));
     });
 
     // صافی حضور: فقط اعضایی که وارد شده‌اند یا فقط واردنشده‌ها
@@ -159,12 +160,25 @@
 
     const body = A.q('table.data tbody');
     body.replaceChildren();
-    visible.forEach(({ person, row, main }) => {
+    visible.forEach(({ person, row, main, kid }) => {
       const tr = body.insertRow();
+      if (kid) tr.className = 'kid-row';
       const cell = (content) => tr.insertCell().append(content);
 
-      cell(person.name);
-      if (row.guest || !person.code) {
+      if (kid) {
+        const name = document.createElement('span');
+        name.textContent = person.name;
+        const chip = document.createElement('span');
+        chip.className = 'chip kid';
+        chip.textContent = 'کودک';
+        const box = document.createElement('span');
+        box.className = 'name-cell';
+        box.append(name, chip);
+        cell(box);
+      } else {
+        cell(person.name);
+      }
+      if ((main && row.guest) || !person.code) {
         const chip = document.createElement('span');
         chip.className = 'chip';
         chip.textContent = 'بدون کد';
@@ -200,6 +214,14 @@
           if (!await attempt({ id: row.id, contacted: Number(select.value) })) select.disabled = false;
         });
         cell(select);
+      } else if (kid) {
+        const note = document.createElement('span');
+        note.className = 'detail';
+        const link = document.createElement('a');
+        link.href = 'kids/';
+        link.textContent = 'غرفه کودک';
+        note.append('در ' , link);
+        cell(note);
       } else {
         const note = document.createElement('span');
         note.className = 'detail';
@@ -209,7 +231,7 @@
 
       cell(A.day(row.created));
       cell(person.entered ? A.clock(person.entered) : '—');
-      cell(main ? row.kind : 'همراه');
+      cell(main ? row.kind : kid ? 'کودک' : 'همراه');
       cell(main ? fa(A.kidsOf(row).length) : '—');
       cell(A.who(row, hosts));
     });
@@ -243,7 +265,7 @@
     sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
     visible.forEach(({ person, row, main }) => {
       sheet.addRow([
-        person.name, row.guest ? 'بدون کد' : person.code, main ? 'ثبت‌کننده' : 'همراه', A.fullname(row), row.phone,
+        person.name, main && row.guest ? 'بدون کد' : person.code, main ? 'ثبت‌کننده' : (person.child ? 'کودک' : 'همراه'), A.fullname(row), row.phone,
         row.kind, A.day(row.created), A.states[row.contacted],
         A.who(row, hosts), A.kidsOf(row).length, person.entered ? A.clock(person.entered) : ''
       ]);

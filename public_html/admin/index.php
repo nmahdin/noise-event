@@ -20,10 +20,10 @@ require __DIR__ . '/inc/top.php';
 
 <div id="desk" hidden>
   <div class="tiles">
-    <div class="tile"><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
-    <div class="tile"><b id="countPeople">۰</b><span>نفر با کارت</span></div>
-    <div class="tile"><b id="countIn">۰</b><span>حاضر شده</span></div>
-    <div class="tile"><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
+    <div class="tile" title="هر پرونده (هر شمارهٔ ثبت‌شده) یک ثبت‌نام است، حتی اگر همراه داشته باشد."><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
+    <div class="tile" title="ثبت‌کننده + همراهان: کسانی که کد کارت دارند. کودکان این‌جا نمی‌آیند."><b id="countPeople">۰</b><span>نفر با کارت</span></div>
+    <div class="tile" title="کسانی از فهرست فعلی که ورودشان ثبت شده است."><b id="countIn">۰</b><span>حاضر شده</span></div>
+    <div class="tile" title="کودکان ثبت‌شده در پرونده‌ها؛ ورودشان در غرفهٔ کودک ثبت می‌شود."><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
   </div>
   <p><small id="rsvpMode"></small></p>
 
