@@ -12,11 +12,12 @@ $asset = static function (string $path) use ($root): string {
 header('Cache-Control: no-store');
 header('Expires: 0');
 header('Content-Type: text/html; charset=utf-8');
+// همهٔ آدرس‌ها با $root ساخته می‌شوند تا از هر عمقی به همان صفحه برسند و index.php در نشانی نباشد.
 $adminUrls = [
-    'admission' => ['index.php', 'پذیرش'],
-    'kids' => ['kids/', 'غرفه کودک'],
-    'invite' => ['invite/', 'لینک‌های دعوت'],
-    'settings' => ['settings/', 'تنظیمات'],
+    'admission' => [$root . 'admin/', 'پذیرش'],
+    'kids' => [$root . 'admin/kids/', 'غرفه کودک'],
+    'invite' => [$root . 'admin/invite/', 'لینک‌های دعوت'],
+    'settings' => [$root . 'admin/settings/', 'تنظیمات'],
 ];
 ?><!doctype html>
 <html dir="rtl" lang="fa">

@@ -49,9 +49,6 @@ require __DIR__ . '/inc/top.php';
       <select id="ref" aria-label="دعوت‌کننده"></select>
       <select id="status" aria-label="وضعیت پیگیری">
         <option value="">همهٔ پیگیری‌ها</option>
-        <option>پیگیری انجام شد و می‌آید</option>
-        <option>کنسل کرده است</option>
-        <option>در انتظار پیگیری</option>
       </select>
       <button type="button" id="refresh">تازه‌سازی</button>
       <button type="button" class="ghost" id="export">اکسل پذیرش</button>

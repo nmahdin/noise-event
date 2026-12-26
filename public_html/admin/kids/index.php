@@ -30,7 +30,7 @@ require __DIR__ . '/../inc/top.php';
   <div class="panel">
     <h2>ثبت ورود و تحویل کودک</h2>
     <form class="bar" id="check">
-      <input aria-label="کد کودک" required maxlength="3" placeholder="123" inputmode="numeric" autocomplete="off">
+      <input aria-label="کد کودک" required maxlength="4" placeholder="123" inputmode="numeric" autocomplete="off">
       <button type="submit">باز کردن پرونده</button>
       <button type="button" class="ghost" id="scan">اسکن با دوربین</button>
       <button type="button" class="ghost" onclick="document.getElementById('file').click()">خواندن عکس کارت</button>

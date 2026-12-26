@@ -14,6 +14,7 @@
     rows.forEach((row) => { row.people = res.members.filter((p) => p.owner === row.id); });
     A.fillSelect(A.q('#date'), 'همهٔ تاریخ‌ها', [...new Set(rows.map((r) => A.day(r.created)))]);
     A.fillSelect(A.q('#ref'), 'همهٔ دعوت‌کنندگان', ['عمومی', ...hosts.map((h) => h.ref + ' — ' + h.label)]);
+    A.fillSelect(A.q('#status'), 'همهٔ پیگیری‌ها', [2, 4, 0].map((value) => A.states[value]));
     draw();
   }
 
@@ -120,7 +121,9 @@
 
   A.q('#search').addEventListener('input', draw);
   ['#date', '#ref', '#status'].forEach((id) => A.q(id).addEventListener('change', draw));
-  A.q('#refresh').addEventListener('click', () => { attempt({}).then(() => { notice.textContent = 'فهرست تازه شد.'; }); });
+  A.q('#refresh').addEventListener('click', async () => {
+    if (await attempt({})) notice.textContent = 'فهرست تازه شد.';
+  });
 
   A.q('#check').addEventListener('submit', async (event) => {
     event.preventDefault();
