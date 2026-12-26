@@ -1,12 +1,13 @@
 <?php
-$title = 'پذیرش اصلی';
+$root = '../';
+$title = 'پذیرش';
 $page = 'admission';
-$pageLibs = ['./exceljs.min.js', '../scan.js'];
-$pageScript = './admission.js';
+$pageLibs = ['admin/exceljs.min.js', 'scan.js'];
+$pageScript = 'admin/admission.js';
 require __DIR__ . '/inc/top.php';
 ?>
-<h1>پذیرش اصلی</h1>
-<p class="muted">این صفحه فقط برای <b>بزرگسالان</b> است: ثبت‌کننده و همراهان بزرگسال. کودکان در صفحهٔ <a href="./kids.php">غرفه کودک</a> مدیریت می‌شوند.</p>
+<h1>پذیرش</h1>
+<p class="muted">ثبت‌کننده و همراهانش در این صفحه مدیریت می‌شوند. کودکان در بخش <a href="kids/">غرفه کودک</a> هستند.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -14,31 +15,29 @@ require __DIR__ . '/inc/top.php';
     <input id="pin" type="password" autocomplete="current-password" required placeholder="رمز مدیریت" style="flex:1 1 200px">
     <button type="submit">ورود</button>
   </div>
-  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود؛ بین سه صفحهٔ مدیریت دوباره پرسیده نمی‌شود.</small>
+  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود؛ بین بخش‌های مدیریت دوباره پرسیده نمی‌شود.</small>
   <output id="gateOutput" role="status" aria-live="polite"></output>
 </form>
 
 <div id="desk" hidden>
   <div class="tiles">
     <div class="tile"><b id="countSignups">۰</b><span>ثبت‌نام</span></div>
-    <div class="tile"><b id="countAdults">۰</b><span>بزرگسال با کارت</span></div>
+    <div class="tile"><b id="countPeople">۰</b><span>نفر با کارت</span></div>
     <div class="tile"><b id="countIn">۰</b><span>حاضر شده</span></div>
     <div class="tile"><b id="countKids">۰</b><span>کودک ثبت‌شده</span></div>
   </div>
+  <p><small id="rsvpMode"></small></p>
 
   <div class="panel">
-    <div class="row">
-      <h2>ثبت ورود بزرگسال</h2>
-      <button type="button" class="ghost" id="exit">خروج از حساب</button>
-    </div>
+    <h2>ثبت ورود</h2>
     <form class="bar" id="check">
-      <input aria-label="کد کارت بزرگسال" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
+      <input aria-label="کد پذیرش" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
       <button type="submit">ثبت ورود</button>
       <button type="button" class="ghost" id="scan">اسکن با دوربین</button>
       <button type="button" class="ghost" onclick="document.getElementById('file').click()">خواندن عکس کارت</button>
       <input hidden type="file" accept="image/*" id="file">
     </form>
-    <small>کد بزرگسال یک حرف و سه رقم است. کد سه‌رقمی مخصوص کودک است و در این صفحه ثبت نمی‌شود.</small>
+    <small>کد پذیرش یک حرف و سه رقم است. کد سه‌رقمی مخصوص کودک است و در این صفحه ثبت نمی‌شود.</small>
     <video id="preview" hidden muted playsinline></video>
     <output id="notice" role="status" aria-live="polite"></output>
   </div>
@@ -55,7 +54,7 @@ require __DIR__ . '/inc/top.php';
         <option>در انتظار پیگیری</option>
       </select>
       <button type="button" id="refresh">تازه‌سازی</button>
-      <button type="button" class="ghost" id="export">اکسل پذیرش اصلی</button>
+      <button type="button" class="ghost" id="export">اکسل پذیرش</button>
     </div>
     <p id="summary" class="muted"></p>
     <div class="scroll">

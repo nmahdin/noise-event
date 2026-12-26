@@ -1,12 +1,13 @@
 <?php
+$root = '../../';
 $title = 'غرفه کودک';
 $page = 'kids';
-$pageLibs = ['./exceljs.min.js', '../scan.js'];
-$pageScript = './kids.js';
-require __DIR__ . '/inc/top.php';
+$pageLibs = ['admin/exceljs.min.js', 'scan.js'];
+$pageScript = 'admin/kids.js';
+require __DIR__ . '/../inc/top.php';
 ?>
 <h1>غرفه کودک</h1>
-<p class="muted">این صفحه فقط برای <b>کودکان ۴ سال به بالا</b> است. ثبت‌کننده و همراهان بزرگسال در <a href="./index.php">پذیرش اصلی</a> ثبت می‌شوند.</p>
+<p class="muted">کودکان ۴ سال به بالا در این صفحه ثبت و تحویل می‌شوند. ثبت‌کننده و همراهانش در بخش <a href="../">پذیرش</a> هستند.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -14,7 +15,7 @@ require __DIR__ . '/inc/top.php';
     <input id="pin" type="password" autocomplete="current-password" required placeholder="رمز مدیریت" style="flex:1 1 200px">
     <button type="submit">ورود</button>
   </div>
-  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود؛ بین سه صفحهٔ مدیریت دوباره پرسیده نمی‌شود.</small>
+  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود؛ بین بخش‌های مدیریت دوباره پرسیده نمی‌شود.</small>
   <output id="gateOutput" role="status" aria-live="polite"></output>
 </form>
 
@@ -27,10 +28,7 @@ require __DIR__ . '/inc/top.php';
   </div>
 
   <div class="panel">
-    <div class="row">
-      <h2>ثبت ورود و تحویل کودک</h2>
-      <button type="button" class="ghost" id="exit">خروج از حساب</button>
-    </div>
+    <h2>ثبت ورود و تحویل کودک</h2>
     <form class="bar" id="check">
       <input aria-label="کد کودک" required maxlength="3" placeholder="123" inputmode="numeric" autocomplete="off">
       <button type="submit">باز کردن پرونده</button>
@@ -87,4 +85,4 @@ require __DIR__ . '/inc/top.php';
     </div>
   </form>
 </dialog>
-<?php require __DIR__ . '/inc/bottom.php'; ?>
+<?php require __DIR__ . '/../inc/bottom.php'; ?>

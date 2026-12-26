@@ -1,24 +1,24 @@
 <?php
-$page = 'register';
-$title = 'پذیرش عمومی';
-$pageLibs = ['./qr.js'];
-$pageScript = './js/register.js';
-require __DIR__ . '/inc/top.php';
+$root = '../';
+$title = 'پذیرش';
+$pageLibs = ['qr.js'];
+$pageScript = 'js/register.js';
+require __DIR__ . '/../inc/top.php';
 ?>
 <main id="main">
   <div class="narrow">
-    <div class="notice" id="inviteBanner" hidden></div>
+    <p class="crumbs"><a href="<?= $root ?>">صفحهٔ اول</a> ← پذیرش</p>
 
-    <h1>پذیرش عمومی</h1>
-    <p class="lead">این فرم برای <strong>خودت و همراهان بزرگسال</strong> است. هر نفر یک کارت و کد جدا می‌گیرد.</p>
+    <h1>پذیرش</h1>
+    <p class="lead">این فرم برای <strong>خودت و همراهانت</strong> است. هر نفر یک کارت و کد جدا می‌گیرد.</p>
 
     <div class="notice warn">
       <b>کودک ۴ سال به بالا همراه داری؟</b>
       ثبت‌نام کودکان در «غرفه کودک» انجام می‌شود تا کارت و تحویلشان جدا ثبت شود.
-      <a href="./kids.php">رفتن به غرفه کودک ←</a>
+      <a href="<?= $root ?>kids/">رفتن به غرفه کودک ←</a>
     </div>
 
-    <form class="panel stacked" id="join" novalidate>
+    <form class="panel stacked" id="join" data-rsvp novalidate>
       <div class="grid2">
         <label class="field"><span>نام</span>
           <input type="text" name="first" autocomplete="given-name" required maxlength="45">
@@ -33,11 +33,11 @@ require __DIR__ . '/inc/top.php';
       </label>
 
       <fieldset>
-        <legend>همراهان بزرگسال</legend>
-        <label class="field"><span>چند نفر همراه بزرگسال داری؟ (بدون خودت)</span>
+        <legend>همراهان</legend>
+        <label class="field"><span>چند نفر همراه داری؟ (بدون خودت)</span>
           <input type="number" name="count" id="count" min="0" max="49" inputmode="numeric" value="0" required>
         </label>
-        <small>هر همراه بزرگسال یک کارت و کد جدا می‌گیرد. برای کودک، از صفحهٔ غرفه کودک ثبت‌نام کن.</small>
+        <small>هر همراه یک کارت و کد جدا می‌گیرد. کودک را در این فرم ثبت نکن؛ برای کودک از غرفه کودک استفاده کن.</small>
         <p><strong id="total">تعداد کل: ۱ نفر</strong></p>
       </fieldset>
 
@@ -48,6 +48,6 @@ require __DIR__ . '/inc/top.php';
     <p><small>اطلاعات فقط برای هماهنگی و ورود به همین برنامه ذخیره می‌شود.</small></p>
   </div>
 
-  <?php require __DIR__ . '/inc/ticket.php'; ?>
+  <?php require __DIR__ . '/../inc/ticket.php'; ?>
 </main>
-<?php require __DIR__ . '/inc/bottom.php'; ?>
+<?php require __DIR__ . '/../inc/bottom.php'; ?>

@@ -1,4 +1,4 @@
-/* پذیرش عمومی: خودت و همراهان بزرگسال */
+/* پذیرش: خودت و همراهانت */
 (function () {
   'use strict';
   const { q, send, reason, normalizePhone, receipt, ref, showTicket, fa } = NOISE;
@@ -13,7 +13,9 @@
     507: 'ظرفیت کدها تکمیل شده است. با برگزارکننده تماس بگیر.',
     409: 'این شماره قبلاً ثبت شده است. برای تغییر یا دریافت کارت با برگزارکننده تماس بگیر.',
     400: 'نام و نام خانوادگی را کامل و با حروف وارد کن.',
-    429: 'کمی بعد دوباره تلاش کن.'
+    429: 'کمی بعد دوباره تلاش کن.',
+    ended: reason({ message: 'ended' }),
+    full: reason({ message: 'full' })
   };
 
   function syncTotal() {
@@ -22,12 +24,6 @@
   }
   count.addEventListener('input', syncTotal);
   syncTotal();
-
-  const banner = q('#inviteBanner');
-  if (banner && ref()) {
-    banner.hidden = false;
-    banner.innerHTML = '<b>ثبت‌نام با لینک اختصاصی دعوت.</b> ثبت‌نامت به همین دعوت‌کننده وصل می‌شود.';
-  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

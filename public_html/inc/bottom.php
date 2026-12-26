@@ -3,17 +3,25 @@ if (!isset($title)) {
     http_response_code(404);
     exit;
 }
+$root = $root ?? './';
 ?>
 <footer class="site">
-  <span>نویز — یک انتخاب متفاوت در نیمه‌شعبان</span>
-  <span>جمعه ۲۵ دی ۱۴۰۵ · حضور از ساعت ۱۸:۰۰</span>
+  <span>نویز · جمعه ۲۵ دی ۱۴۰۵ · حضور از ساعت ۱۸:۰۰</span>
+  <nav aria-label="پیوند صفحه‌ها">
+    <a href="<?= $root ?>">صفحهٔ اول</a>
+    <a href="<?= $root ?>register/">پذیرش</a>
+    <a href="<?= $root ?>kids/">غرفه کودک</a>
+    <a href="<?= $root ?>game/">بازی توجه</a>
+    <a href="<?= $root ?>lookup/">کارت‌های من</a>
+  </nav>
 </footer>
+<script src="<?= $root ?>ui.js"></script>
+<script src="<?= $root ?>app.js"></script>
 <?php foreach (($pageLibs ?? []) as $lib): ?>
-<script src="<?= htmlspecialchars($lib, ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= $root . $lib ?>"></script>
 <?php endforeach; ?>
-<script src="./app.js"></script>
 <?php if (isset($pageScript)): ?>
-<script src="<?= htmlspecialchars($pageScript, ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= $root . $pageScript ?>"></script>
 <?php endif; ?>
 </body>
 </html>

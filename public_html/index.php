@@ -1,18 +1,14 @@
 <?php
-$page = 'home';
-$title = 'خانه';
+$root = './';
+$title = 'صفحهٔ اول';
 require __DIR__ . '/inc/top.php';
 ?>
 <main id="main">
   <section class="hero">
     <div class="copy">
       <h1>همه دنبال توجه تو اند!<br><strong>تو کدام را انتخاب می‌کنی؟</strong></h1>
-      <p class="lead">بین این همه اعلان، یک دعوت برای تو هست. جای خودت را انتخاب کن و کارت ورودت را بگیر.</p>
-      <div class="actions">
-        <a class="btn primary" href="#paths">انتخاب مسیر ثبت‌نام</a>
-        <a class="btn ghost" href="./lookup.php">کارت‌های من</a>
-      </div>
-      <p><small>جمعه ۲۵ دی ۱۴۰۵ · حضور از ساعت ۱۸:۰۰ · ورود با کارت یا کد</small></p>
+      <p class="lead">بین این همه اعلان، یک دعوت برای تو هست. مسیرت را انتخاب کن و کارت ورودت را بگیر.</p>
+      <p><small>ورود با کارت یا کد · هر نفر یک کارت جدا</small></p>
     </div>
     <figure>
       <div class="buzz" aria-hidden="true">
@@ -24,42 +20,35 @@ require __DIR__ . '/inc/top.php';
     </figure>
   </section>
 
-  <div class="notice" id="inviteBanner" hidden>
-    <b>با لینک اختصاصی دعوت آمده‌ای.</b>
-    هر مسیری را انتخاب کنی، ثبت‌نامت به همین دعوت‌کننده وصل می‌شود.
-  </div>
+  <div class="notice" id="inviteBanner" hidden></div>
 
   <section class="block" id="paths">
-    <h2>کدام مسیر مال توست؟</h2>
-    <p>اول به این سؤال جواب بده: <strong>کودک ۴ سال به بالا همراه داری؟</strong></p>
-    <div class="actions">
-      <a class="btn" href="./kids.php">بله، کودک همراه دارم</a>
-      <a class="btn ghost" href="./register.php">نه، فقط بزرگسال</a>
-    </div>
+    <h2>مسیرت را انتخاب کن</h2>
+    <p>هر مسیر یک فرم جدا دارد؛ فقط همان را پر کن که به تو مربوط است.</p>
 
     <div class="hub">
-      <a class="card" href="./register.php">
-        <span class="kicker">پذیرش عمومی</span>
-        <b>خودم و همراهان بزرگسال</b>
-        <small>ثبت‌نام فردی یا گروهی برای بزرگسالانی که کارت ورود جدا می‌خواهند.</small>
-        <span class="go">ورود به پذیرش عمومی ←</span>
+      <a class="card" href="./register/" data-rsvp-link>
+        <span class="kicker">پذیرش</span>
+        <b>خودم و همراهانم</b>
+        <small>ثبت‌نام فردی یا گروهی؛ هر نفر کارت و کد جدا می‌گیرد.</small>
+        <span class="go">ورود به پذیرش ←</span>
       </a>
-      <a class="card" href="./kids.php">
+      <a class="card" href="./kids/" data-rsvp-link>
         <span class="kicker">غرفه کودک</span>
-        <b>ثبت‌نام کودکان ۴ سال به بالا</b>
-        <small>سرپرست ثبت‌نام می‌کند؛ تحویل کودک فقط با حضور و تأیید سرپرست است.</small>
+        <b>کودکان ۴ سال به بالا</b>
+        <small>سرپرست و همراهان با هم ثبت می‌شوند؛ تحویل کودک با تأیید سرپرست است.</small>
         <span class="go">ورود به غرفه کودک ←</span>
       </a>
-      <a class="card" href="./game.php">
+      <a class="card" href="./game/">
         <span class="kicker">بازی</span>
         <b>حراج توجه</b>
         <small>۳ اعلان، بودجهٔ ۱۰۰ واحد توجه. فقط بازی است؛ پرداخت واقعی ندارد.</small>
         <span class="go">دو دقیقه بازی ←</span>
       </a>
-      <a class="card" href="./lookup.php">
+      <a class="card" href="./lookup/">
         <span class="kicker">بعد از ثبت‌نام</span>
         <b>کارت‌های من</b>
-        <small>با کد کارت و شمارهٔ موبایل، کارت‌های ثبت‌نامت را دوباره بگیر.</small>
+        <small>با کد پذیرش و شمارهٔ موبایل، کارت‌های ثبت‌نامت را دوباره بگیر.</small>
         <span class="go">بازیابی کارت ←</span>
       </a>
     </div>
@@ -70,7 +59,7 @@ require __DIR__ . '/inc/top.php';
       <h2>قبل از ثبت‌نام بدان</h2>
       <ul>
         <li>هر شمارهٔ موبایل یک پروندهٔ ثبت‌نام دارد؛ برای خانواده یک بار ثبت‌نام کن.</li>
-        <li>هر نفر (سرپرست، همراه بزرگسال و کودک) کارت و کد جدا دارد.</li>
+        <li>هر نفر (ثبت‌کننده، همراه و کودک) کارت و کد جدا دارد.</li>
         <li>نشانی دقیق بعد از ثبت‌نام روی کارت نمایش داده می‌شود.</li>
         <li>برای تغییر یا حذف ثبت‌نام با برگزارکننده تماس بگیر.</li>
       </ul>

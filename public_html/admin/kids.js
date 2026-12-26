@@ -132,7 +132,7 @@
     const code = A.clean(input.value);
     input.select();
     if (/^[A-Z][0-9]{3}$/.test(code)) {
-      notice.innerHTML = 'این کد بزرگسال است. ثبت ورود بزرگسال در <a href="./index.php">پذیرش اصلی</a> انجام می‌شود.';
+      notice.innerHTML = 'این کد پذیرش است. ثبت ورود آن در <a href="../">پذیرش</a> انجام می‌شود.';
       return;
     }
     if (!/^[0-9]{3}$/.test(code)) {
@@ -152,7 +152,7 @@
 
   A.initScan({
     accept: (code) => /^[0-9]{3}$/.test(code),
-    rejectMessage: 'این کد بزرگسال است. آن را در صفحهٔ پذیرش اصلی ثبت کنید.',
+    rejectMessage: 'این کد پذیرش است. آن را در بخش پذیرش ثبت کنید.',
     onCode: (code) => {
       const input = A.q('#check input');
       input.value = code;

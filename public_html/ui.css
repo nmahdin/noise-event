@@ -1,0 +1,16 @@
+/* انتخابگر سفارشی — مشترک بین سایت و پنل */
+.picker{position:relative;display:block;min-width:0}
+.picker-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0;pointer-events:none}
+.picker-button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:right;font:inherit;padding:11px 14px;background:var(--panel2,#2c343e);color:var(--ink,#faf3e6);border:1px solid var(--line,#6c7375);border-radius:0;cursor:pointer}
+.picker-button:hover{border-color:var(--g,#d8fa32)}
+.picker-button:focus-visible{outline:2px solid var(--g,#d8fa32);outline-offset:2px}
+.picker-caret{width:0;height:0;border-inline:5px solid transparent;border-top:6px solid currentColor;flex:none;transition:none}
+.picker.is-open .picker-caret{transform:rotate(180deg)}
+.picker-list{position:fixed;z-index:60;margin:0;padding:0;list-style:none;background:var(--panel,#202731);border:1px solid var(--g,#d8fa32);border-radius:0;max-height:240px;overflow:auto;box-shadow:0 8px 0 rgba(0,0,0,.28);text-align:right}
+.picker-list li{padding:10px 14px;cursor:pointer;font-size:1rem;line-height:1.6;margin:0}
+.picker-list li:hover,.picker-list li:focus{background:var(--g,#d8fa32);color:#171c23}
+.picker-list li[aria-selected=true]{background:var(--panel2,#2c343e);color:var(--g,#d8fa32)}
+.picker-list li[aria-selected=true]:hover{color:#171c23}
+.picker-list li[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.picker-list .picker-empty{padding:10px 14px;color:var(--soft,#c9c4b8);cursor:default;background:none}
+[hidden]{display:none!important}

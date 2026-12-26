@@ -42,7 +42,7 @@
   }
 
   function publicUrl(ref) {
-    const url = new URL('../invite.php', location.href);
+    const url = new URL(A.url('invite/'), location.href);
     url.searchParams.set('ref', ref);
     return url.href;
   }
@@ -69,7 +69,7 @@
     }
     hosts.forEach((host) => {
       const related = rows.filter((row) => row.ref === host.ref);
-      const adults = related.reduce((sum, row) => sum + 1 + row.people.filter((p) => !p.child).length, 0);
+      const people = related.reduce((sum, row) => sum + 1 + row.people.filter((p) => !p.child).length, 0);
       const kids = related.reduce((sum, row) => sum + row.people.filter((p) => p.child).length, 0);
 
       const item = document.createElement('div');
@@ -83,7 +83,7 @@
       name.textContent = host.label;
       const count = document.createElement('span');
       count.className = 'count';
-      count.textContent = fa(related.length) + ' ثبت‌نام · ' + fa(adults) + ' بزرگسال · ' + fa(kids) + ' کودک';
+      count.textContent = fa(related.length) + ' ثبت‌نام · ' + fa(people) + ' نفر · ' + fa(kids) + ' کودک';
       meta.append(name, document.createElement('br'), count);
 
       const input = document.createElement('input');

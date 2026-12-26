@@ -1,4 +1,4 @@
-/* غرفه کودک: سرپرست + کودکان ۴ سال به بالا + همراهان بزرگسال اختیاری */
+/* غرفه کودک: سرپرست و همراهان با هم، به‌همراه کودکان ۴ سال به بالا */
 (function () {
   'use strict';
   const { q, send, reason, normalizePhone, receipt, ref, showTicket, fa } = NOISE;
@@ -15,7 +15,9 @@
     507: 'ظرفیت کدها تکمیل شده است. با برگزارکننده تماس بگیر.',
     409: 'این شماره قبلاً ثبت شده است. برای تغییر یا دریافت کارت با برگزارکننده تماس بگیر.',
     400: 'نام‌ها را کامل و با حروف وارد کن.',
-    429: 'کمی بعد دوباره تلاش کن.'
+    429: 'کمی بعد دوباره تلاش کن.',
+    ended: reason({ message: 'ended' }),
+    full: reason({ message: 'full' })
   };
 
   function nameInputs(n) {
@@ -41,17 +43,11 @@
     const k = Math.max(1, Math.min(20, Number(kidsCount.value) || 1));
     const a = Math.max(0, Math.min(49, Number(adults.value) || 0));
     nameInputs(k);
-    total.textContent = 'تعداد کل: ۱ سرپرست + ' + fa(k) + ' کودک' + (a ? ' + ' + fa(a) + ' همراه بزرگسال' : '');
+    total.textContent = 'تعداد کل: ۱ سرپرست + ' + fa(k) + ' کودک' + (a ? ' + ' + fa(a) + ' همراه' : '');
   }
   kidsCount.addEventListener('input', sync);
   adults.addEventListener('input', sync);
   sync();
-
-  const banner = q('#inviteBanner');
-  if (banner && ref()) {
-    banner.hidden = false;
-    banner.innerHTML = '<b>ثبت‌نام با لینک اختصاصی دعوت.</b> ثبت‌نامت به همین دعوت‌کننده وصل می‌شود.';
-  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

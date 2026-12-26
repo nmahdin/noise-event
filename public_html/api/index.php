@@ -12,7 +12,7 @@ function respond(array $data=[], int $status=200): void {
 if ($_SERVER['REQUEST_METHOD']!=='POST'||explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!=='application/json') respond([],403);
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'],['https://'.$_SERVER['HTTP_HOST'],'http://'.$_SERVER['HTTP_HOST']],true)) respond(['error'=>'origin'],403);
 $action=$_GET['action']??'';
-if(!in_array($action,['manage','rsvp','check','cards','host'],true))respond([],404);
+if(!in_array($action,['manage','rsvp','check','cards','host','status'],true))respond([],404);
 $d=json_decode(file_get_contents('php://input',false,null,0,8192),true);
 if(!is_array($d))respond([],400);
 $dir=dirname(__DIR__).'/noise-private';
@@ -21,6 +21,15 @@ function run(string $query,array $args=[]):PDOStatement {
     $stmt=$db->prepare($query);
     $stmt->execute($args);
     return $stmt;
+}
+function setting(string $key):string {
+    $value=run('SELECT value FROM settings WHERE key=?',[$key])->fetchColumn();
+    return $value===false?'':(string)$value;
+}
+function rsvpMode():string {
+    if(setting('ended')==='1')return 'ended';
+    if(setting('full')==='1')return 'full';
+    return 'open';
 }
 function digits(string $n):string {
     return strtr($n,array_combine(preg_split('//u','۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',-1,PREG_SPLIT_NO_EMPTY),str_split('01234567890123456789')));
@@ -44,7 +53,8 @@ try {
     $db->exec("CREATE TABLE IF NOT EXISTS parties(owner INTEGER PRIMARY KEY,kind TEXT,ref TEXT,pin TEXT);
     CREATE TABLE IF NOT EXISTS people(code TEXT PRIMARY KEY,owner INTEGER,name TEXT,child INTEGER,entered INTEGER,departed INTEGER);
     CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY,code TEXT,stamp INTEGER,direction TEXT);
-    CREATE TABLE IF NOT EXISTS hosts(ref TEXT PRIMARY KEY,label TEXT)");
+    CREATE TABLE IF NOT EXISTS hosts(ref TEXT PRIMARY KEY,label TEXT);
+    CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)");
     if($action==='check')respond(['ok'=>true]);
     $now=time();
     if($action==='host'){
@@ -55,6 +65,12 @@ try {
         if((int)run('SELECT hits FROM limits WHERE bucket=?',[$lim])->fetchColumn()>60)respond([],429);
         $label=run('SELECT label FROM hosts WHERE ref=?',[$refHost])->fetchColumn();
         respond(['ref'=>$refHost,'label'=>is_string($label)?$label:null]);
+    }
+    if($action==='status'){
+        $lim=hash('sha256','status'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
+        run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$lim,$now+300]);
+        if((int)run('SELECT hits FROM limits WHERE bucket=?',[$lim])->fetchColumn()>120)respond([],429);
+        respond(['mode'=>rsvpMode(),'open'=>rsvpMode()==='open']);
     }
     $bucket=hash('sha256',$action.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
     run('DELETE FROM limits WHERE expires<?',[$now]);
@@ -70,6 +86,14 @@ try {
 
         $changed=false;
         $notice='';
+        if(is_array($d['settings']??null)){
+            $full=($d['settings']['full']??false)===true?1:0;
+            $ended=($d['settings']['ended']??false)===true?1:0;
+            run("INSERT INTO settings VALUES('full',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[(string)$full]);
+            run("INSERT INTO settings VALUES('ended',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[(string)$ended]);
+            $changed=true;
+            $notice=$ended?'ثبت‌نام کامل بسته شد.':($full?'ثبت‌نام به دلیل تکمیل ظرفیت بسته شد.':'ثبت‌نام باز است.');
+        }
         if(isset($d['host'])){
             if(!preg_match('/^[A-Y]$/D',$d['host'])||!preg_match('/^[\p{L}\p{M} ‌-]{2,65}$/uD',trim($d['label']??''))) respond([],400);
             run('INSERT OR IGNORE INTO hosts VALUES(?,?)',[$d['host'],trim($d['label'])]);
@@ -99,7 +123,7 @@ try {
             $db->exec('COMMIT');
         }
         $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
-        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'changed'=>$changed,'notice'=>$notice]);
+        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'changed'=>$changed,'notice'=>$notice]);
     }
     function ticket($id,$name,$code,$existing){
         $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();
@@ -150,6 +174,8 @@ try {
     $r=run('SELECT * FROM invites WHERE phone=?',[$phone])->fetch();
     $existing=(bool)$r;
     if(!$r){
+        $mode=rsvpMode();
+        if($mode!=='open'){$db->exec('ROLLBACK');respond(['error'=>$mode],423);}
         if($ref&&!run('SELECT ref FROM hosts WHERE ref=?',[$ref])->fetch()){$db->exec('ROLLBACK');respond([],422);}
         $code=nextCode(false);
         run('INSERT INTO invites(phone,first_name,last_name,code,created,receipt) VALUES(?,?,?,?,?,?)',[$phone,$first,$last,$code,$now,$receipt]);

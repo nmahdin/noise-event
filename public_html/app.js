@@ -2,9 +2,11 @@
 (function (global) {
   'use strict';
 
-  const q = (s, el) => (el || document).querySelector(s);
+  const q = (selector, root) => (root || document).querySelector(selector);
+  const all = (selector, root) => Array.from((root || document).querySelectorAll(selector));
   const fa = (n) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  const all = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const base = () => (document.body && document.body.dataset.base) || './';
+  const url = (path) => base() + path;
 
   const MESSAGES = {
     config: 'فایل config.php در پوشهٔ خصوصی خوانده نشد. مسیر یا دسترسی آن را بررسی کنید.',
@@ -15,20 +17,24 @@
     database: 'باز کردن یا نوشتن دیتابیس ناموفق بود. دسترسی پوشه و فضای هاست را بررسی کنید.',
     origin: 'دامنهٔ درخواست با دامنهٔ سرور یکسان نیست.',
     version: 'نسخهٔ PHP زیردامنه را به ۸٫۳ تغییر دهید.',
-    404: 'فایل api.php کنار صفحه‌های سایت پیدا نشد.',
+    404: 'فایل api پیدا نشد. ساختار پوشه‌ها را بررسی کنید.',
+    423: 'ثبت‌نام بسته است.',
+    429: 'کمی بعد دوباره تلاش کن.',
+    500: 'خطای داخلی PHP. گزارش خطای هاست را بررسی کنید.',
     503: 'رمز مدیریت و تنظیمات هاست را بررسی کنید.',
-    500: 'خطای داخلی PHP. گزارش خطای هاست را بررسی کنید.'
+    ended: 'برنامه به پایان رسیده است و ثبت‌نام تازه انجام نمی‌شود.',
+    full: 'ظرفیت ثبت‌نام تکمیل شده است و ثبت‌نام تازه انجام نمی‌شود.'
   };
 
   function reason(err) {
     const code = err && err.message;
     if (MESSAGES[code]) return MESSAGES[code];
-    if (/^HTTP [0-9]+$/.test(code)) return 'پاسخ نامعتبر از api.php با کد ' + code;
+    if (/^HTTP [0-9]+$/.test(code)) return 'پاسخ نامعتبر از api با کد ' + code;
     return 'ارتباط با سرور برقرار نشد. اتصال و آدرس سایت را بررسی کنید.';
   }
 
   async function send(action, data) {
-    const res = await fetch('./api.php?action=' + action.replace(/^\//, ''), {
+    const res = await fetch(url('api/?action=' + action.replace(/^\//, '')), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data || {})
@@ -46,6 +52,10 @@
       .replace(/[ -]/g, '')
       .replace(/^(?:[+]98|0098)/, '0');
     return /^09[0-9]{9}$/.test(n) ? n : '';
+  }
+
+  function latinDigits(value) {
+    return String(value == null ? '' : value).replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16));
   }
 
   function receipt() {
@@ -70,22 +80,48 @@
   }
 
   function keepRef() {
-    const r = ref();
-    if (!r) return;
+    const current = ref();
+    if (!current) return;
     all('a[href]').forEach((a) => {
       const href = a.getAttribute('href');
       if (!href || href.startsWith('#') || /^(https?:|mailto:|tel:|sms:)/.test(href)) return;
-      const url = new URL(href, location.href);
-      if (url.searchParams.has('ref')) return;
-      url.searchParams.set('ref', r);
-      a.setAttribute('href', url.pathname.split('/').pop() + url.search + url.hash);
+      const target = new URL(href, location.href);
+      if (target.searchParams.has('ref')) return;
+      target.searchParams.set('ref', current);
+      a.setAttribute('href', target.pathname + target.search + target.hash);
     });
+  }
+
+  /* ---------- وضعیت ثبت‌نام ---------- */
+  function showClosed(mode) {
+    const banner = q('#rsvpBanner');
+    if (banner) {
+      banner.hidden = false;
+      banner.innerHTML = '<b>ثبت‌نام بسته است.</b> ' + MESSAGES[mode];
+    }
+    all('form[data-rsvp] button[type=submit]').forEach((button) => {
+      button.disabled = true;
+      button.textContent = 'ثبت‌نام بسته است';
+    });
+    all('form[data-rsvp] output').forEach((output) => {
+      output.textContent = MESSAGES[mode];
+    });
+    all('.card[data-rsvp-link]').forEach((card) => {
+      card.setAttribute('aria-disabled', 'true');
+    });
+  }
+
+  async function checkStatus() {
+    try {
+      const status = await send('status', {});
+      if (!status.open) showClosed(status.mode);
+    } catch (e) { /* اگر وضعیت خوانده نشد، صفحه باز می‌ماند */ }
   }
 
   /* ---------- کارت ورود ---------- */
   function cardLabels(ticket, member) {
     if (member.child) return ['غرفه کودک', 'برای تحویل، حضور سرپرست الزامی است'];
-    if (member === ticket && ticket.members.some((m) => m.child)) return ['کارت سرپرست', 'به همراه کارت کودکانه'];
+    if (member === ticket && ticket.members.some((m) => m.child)) return ['کارت سرپرست', 'به همراه کارت کودکان'];
     return ticket.lines;
   }
 
@@ -94,12 +130,14 @@
     const x = canvas.getContext('2d');
     canvas.setAttribute('aria-label', 'کارت ورود ' + member.code);
     if (document.fonts) await document.fonts.ready;
-    const label = member.child ? 'غرفه کودک' : (member === ticket && ticket.members.some((m) => m.child)) ? 'کارت سرپرست' : 'کارت ورود به نویز';
+    const headline = member.child
+      ? 'غرفه کودک'
+      : (member === ticket && ticket.members.some((m) => m.child)) ? 'کارت سرپرست' : 'کارت ورود به نویز';
     x.fillStyle = '#faf3e6'; x.fillRect(0, 0, 1000, 1320);
     x.fillStyle = '#d8fa32'; x.fillRect(0, 0, 1000, 194);
     x.fillStyle = '#171c23'; x.textAlign = 'center'; x.direction = 'rtl';
     const line = (text, y, font) => { x.font = font; x.fillText(text, 500, y, 910); };
-    line(label, 127, '84px noise');
+    line(headline, 127, '84px noise');
     line(member.name, 294, '60px light');
     line('جمعه ۲۵ دی ۱۴۰۵    |    ساعت حضور ۱۸:۰۰', 386, '42px light');
     x.fillStyle = '#fff'; x.fillRect(210, 430, 580, 580);
@@ -112,11 +150,9 @@
     line(lines[1], 1270, '40px light');
   }
 
-  /* ctx: {canvas, select, save, hint, warning, holder} */
   async function showTicket(ticket, ctx) {
-    const kind = ticket.existing ? 'کارت‌های ثبت‌نام' : 'ثبت‌نام انجام شد!';
     const title = ctx.title || q('#ticketTitle');
-    if (title) title.textContent = kind;
+    if (title) title.textContent = ticket.existing ? 'کارت‌های ثبت‌نام' : 'ثبت‌نام انجام شد!';
     const address = q('#address');
     if (address) address.textContent = ticket.address;
     const map = q('#map');
@@ -130,6 +166,7 @@
     const select = ctx.select;
     select.replaceChildren();
     list.forEach((v, i) => select.add(new Option((v.child ? 'غرفه — ' : '') + v.name + ' — ' + v.code, i)));
+    if (global.Picker) global.Picker.refresh();
     select.onchange = () => {
       const member = list[Number(select.value)] || list[0];
       return draw(ctx, ticket, member);
@@ -147,11 +184,19 @@
 
   function init() {
     keepRef();
+    if (global.Picker) global.Picker.enhanceAll();
     const banner = q('#inviteBanner');
-    if (banner && ref()) banner.hidden = false;
+    if (banner && ref()) {
+      banner.hidden = false;
+      banner.innerHTML = '<b>با لینک اختصاصی دعوت آمده‌ای.</b> هر مسیری را انتخاب کنی، ثبت‌نامت به همین دعوت‌کننده وصل می‌شود.';
+    }
+    checkStatus();
   }
 
-  global.NOISE = { q, all, fa, reason, send, normalizePhone, receipt, ref, showTicket, draw, init };
+  global.NOISE = {
+    q, all, fa, base, url, reason, send, normalizePhone, latinDigits, receipt, ref,
+    showTicket, draw, showClosed, checkStatus, init
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })(window);

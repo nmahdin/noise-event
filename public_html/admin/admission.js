@@ -1,4 +1,4 @@
-/* پذیرش اصلی: بزرگسالان */
+/* پذیرش: ثبت‌کننده و همراهان */
 (function () {
   'use strict';
   const A = ADMIN;
@@ -10,6 +10,7 @@
   function apply(res) {
     rows = res.rows;
     hosts = res.hosts;
+    if (res.settings) A.q('#rsvpMode').textContent = 'وضعیت ثبت‌نام: ' + A.modeText(res.settings.mode);
     rows.forEach((row) => { row.people = res.members.filter((p) => p.owner === row.id); });
     A.fillSelect(A.q('#date'), 'همهٔ تاریخ‌ها', [...new Set(rows.map((r) => A.day(r.created)))]);
     A.fillSelect(A.q('#ref'), 'همهٔ دعوت‌کنندگان', ['عمومی', ...hosts.map((h) => h.ref + ' — ' + h.label)]);
@@ -33,7 +34,7 @@
     }
   }
 
-  function adultsOf(row) {
+  function companionsOf(row) {
     return row.people.filter((p) => !p.child);
   }
 
@@ -50,20 +51,20 @@
       && A.clean([row.phone, A.fullname(row), row.code, ...row.people.map((p) => p.name + p.code)].join(' ')).includes(text)
     );
 
-    const adults = list.reduce((sum, row) => sum + 1 + adultsOf(row).length, 0);
-    const present = list.reduce((sum, row) => sum + Number(!!row.entered) + adultsOf(row).filter((p) => p.entered).length, 0);
+    const people = list.reduce((sum, row) => sum + 1 + companionsOf(row).length, 0);
+    const present = list.reduce((sum, row) => sum + Number(!!row.entered) + companionsOf(row).filter((p) => p.entered).length, 0);
     const kids = list.reduce((sum, row) => sum + A.kidsOf(row).length, 0);
     A.q('#countSignups').textContent = fa(list.length);
-    A.q('#countAdults').textContent = fa(adults);
+    A.q('#countPeople').textContent = fa(people);
     A.q('#countIn').textContent = fa(present);
     A.q('#countKids').textContent = fa(kids);
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام · ' + fa(adults)
-      + ' بزرگسال · ' + fa(present) + ' حاضر · ' + fa(kids) + ' کودک (در صفحهٔ غرفه)';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(list.length) + ' ثبت‌نام · ' + fa(people)
+      + ' نفر · ' + fa(present) + ' حاضر · ' + fa(kids) + ' کودک (در بخش غرفه)';
 
     visible = [];
     list.forEach((row) => {
       visible.push({ person: { name: A.fullname(row), code: row.code, entered: row.entered }, row, main: true });
-      adultsOf(row).forEach((person) => visible.push({ person, row, main: false }));
+      companionsOf(row).forEach((person) => visible.push({ person, row, main: false }));
     });
 
     const body = A.q('table.data tbody');
@@ -102,6 +103,7 @@
       cell(main ? fa(A.kidsOf(row).length) : '—');
       cell(A.who(row, hosts));
     });
+    if (window.Picker) window.Picker.enhanceAll(body);
 
     if (!visible.length) {
       const row = body.insertRow();
@@ -126,11 +128,11 @@
     const code = A.clean(input.value);
     input.select();
     if (/^[0-9]{3}$/.test(code)) {
-      notice.innerHTML = 'این کد کودک است. ثبت ورود و خروج کودک فقط در <a href="./kids.php">غرفه کودک</a> انجام می‌شود.';
+      notice.innerHTML = 'این کد کودک است. ثبت ورود و تحویل کودک فقط در <a href="kids/">غرفه کودک</a> انجام می‌شود.';
       return;
     }
     if (!/^[A-Z][0-9]{3}$/.test(code)) {
-      notice.textContent = 'کد بزرگسال باید یک حرف و سه رقم باشد؛ مثل A123.';
+      notice.textContent = 'کد پذیرش باید یک حرف و سه رقم باشد؛ مثل A123.';
       return;
     }
     const res = await attempt({ code });
@@ -138,7 +140,7 @@
     const persons = [];
     rows.forEach((row) => {
       persons.push({ name: A.fullname(row), code: row.code, entered: row.entered });
-      adultsOf(row).forEach((p) => persons.push({ name: p.name, code: p.code, entered: p.entered }));
+      companionsOf(row).forEach((p) => persons.push({ name: p.name, code: p.code, entered: p.entered }));
     });
     const person = persons.find((p) => p.code === code);
     notice.textContent = !person
@@ -148,7 +150,7 @@
 
   A.initScan({
     accept: (code) => /^[A-Z][0-9]{3}$/.test(code),
-    rejectMessage: 'این کد مخصوص کودک است. آن را در صفحهٔ غرفه کودک ثبت کنید.',
+    rejectMessage: 'این کد مخصوص کودک است. آن را در بخش غرفه کودک ثبت کنید.',
     onCode: (code) => {
       const input = A.q('#check input');
       input.value = code;
@@ -158,11 +160,11 @@
 
   A.q('#export').addEventListener('click', async () => {
     const book = new ExcelJS.Workbook();
-    const sheet = book.addWorksheet('پذیرش اصلی', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
+    const sheet = book.addWorksheet('پذیرش', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
     sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'ساعت ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
     visible.forEach(({ person, row, main }) => {
       sheet.addRow([
-        person.name, person.code, main ? 'ثبت‌کننده' : 'همراه بزرگسال', A.fullname(row), row.phone,
+        person.name, person.code, main ? 'ثبت‌کننده' : 'همراه', A.fullname(row), row.phone,
         row.kind, A.day(row.created), A.clock(row.created), A.states[row.contacted],
         A.who(row, hosts), A.kidsOf(row).length, person.entered ? A.clock(person.entered) : ''
       ]);
@@ -174,7 +176,7 @@
     link.download = 'Noise-admission.xlsx';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 3000);
-    notice.textContent = 'فایل اکسل پذیرش اصلی ساخته شد.';
+    notice.textContent = 'فایل اکسل پذیرش ساخته شد.';
   });
 
   A.bindGate(load);

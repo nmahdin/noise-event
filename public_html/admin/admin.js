@@ -4,6 +4,9 @@
 
   const q = (s) => document.querySelector(s);
   const all = (s) => Array.from(document.querySelectorAll(s));
+  const base = () => (document.body && document.body.dataset.base) || '../';
+  const url = (path) => base() + path;
+  const fa = (n) => String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 
   const MESSAGES = {
     config: 'فایل config.php در پوشهٔ خصوصی خوانده نشد. مسیر یا دسترسی آن را بررسی کنید.',
@@ -15,13 +18,13 @@
     origin: 'دامنهٔ درخواست با دامنهٔ سرور یکسان نیست.',
     version: 'نسخهٔ PHP زیردامنه را به ۸٫۳ تغییر دهید.',
     403: 'رمز درست نیست.',
-    404: 'فایل api.php کنار صفحه‌های سایت پیدا نشد.',
+    404: 'فایل api پیدا نشد. ساختار پوشه‌ها را بررسی کنید.',
     429: 'تعداد تلاش‌ها زیاد است. چند دقیقه بعد امتحان کنید.',
     500: 'خطای داخلی PHP. گزارش خطای هاست را بررسی کنید.',
     503: 'رمز مدیریت و تنظیمات هاست را بررسی کنید.'
   };
   const reason = (err) => MESSAGES[err && err.message]
-    || (/^HTTP [0-9]+$/.test(err && err.message) ? 'پاسخ نامعتبر از api.php با کد ' + err.message : 'ارتباط با سرور برقرار نشد. اتصال و آدرس سایت را بررسی کنید.');
+    || (/^HTTP [0-9]+$/.test(err && err.message) ? 'پاسخ نامعتبر از api با کد ' + err.message : 'ارتباط با سرور برقرار نشد. اتصال و آدرس سایت را بررسی کنید.');
 
   let password = '';
   try { password = sessionStorage.getItem('noise-admin') || ''; } catch (e) { /* بی‌اهمیت */ }
@@ -36,7 +39,7 @@
   }
 
   async function manage(extra) {
-    const res = await fetch('../api.php?action=manage', {
+    const res = await fetch(url('api/?action=manage'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(Object.assign({ password }, extra || {}))
@@ -54,18 +57,7 @@
     const desk = q('#desk');
     if (!form || !desk) return;
 
-    function unlock() {
-      form.hidden = true;
-      desk.hidden = false;
-    }
-    function fail(err) {
-      if (err && err.message === '403') {
-        clearPassword();
-        out.textContent = 'رمز درست نیست.';
-      } else {
-        out.textContent = reason(err);
-      }
-    }
+    const unlock = () => { form.hidden = true; desk.hidden = false; };
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -82,7 +74,12 @@
         if (await load()) { input.value = ''; unlock(); }
         else { clearPassword(); out.textContent = 'ورود انجام نشد.'; }
       } catch (err) {
-        fail(err);
+        if (err && err.message === '403') {
+          clearPassword();
+          out.textContent = 'رمز درست نیست.';
+        } else {
+          out.textContent = reason(err);
+        }
       } finally {
         button.disabled = false;
       }
@@ -91,9 +88,6 @@
     if (password) {
       load().then((ok) => { if (ok) unlock(); }).catch(() => { /* رمز ذخیره‌شده معتبر نیست */ });
     }
-
-    const exit = q('#exit');
-    if (exit) exit.addEventListener('click', () => { clearPassword(); location.href = './index.php'; });
   }
 
   /* ---------- داده و قالب ---------- */
@@ -103,9 +97,11 @@
   const clean = (s) => String(s).replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16)).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[ ‌-]/g, '').toUpperCase();
   const fullname = (row) => row.first_name + ' ' + row.last_name;
   const kidsOf = (row) => row.people.filter((p) => p.child);
+  const companionsOf = (row) => row.people.filter((p) => !p.child);
   const place = (person) => person.departed ? 'تحویل شده' : person.entered ? 'داخل غرفه' : 'وارد نشده';
   const who = (row, hosts) => row.ref ? row.ref + ' — ' + ((hosts.find((h) => h.ref === row.ref) || {}).label || '') : 'عمومی';
   const stateClass = (person) => person.departed ? 'out' : person.entered ? 'in' : 'none';
+  const modeText = (mode) => mode === 'ended' ? 'برنامه تمام شده؛ ثبت‌نام بسته است' : mode === 'full' ? 'تکمیل ظرفیت؛ ثبت‌نام بسته است' : 'ثبت‌نام باز است';
 
   function button(label, handler, cls) {
     const b = document.createElement('button');
@@ -138,6 +134,7 @@
     values.forEach((value) => select.add(new Option(value, value)));
     select.value = previous;
     if (select.selectedIndex < 0) select.selectedIndex = 0;
+    if (global.Picker) global.Picker.refresh();
   }
 
   /* ---------- اسکن ---------- */
@@ -213,16 +210,16 @@
         const chosen = event.target.files[0];
         if (!chosen) return;
         stop();
-        const url = URL.createObjectURL(chosen);
+        const objectUrl = URL.createObjectURL(chosen);
         try {
           const image = new Image();
-          image.src = url;
+          image.src = objectUrl;
           await image.decode();
           if (!decode(image, image.width, image.height) && message) message.textContent = 'کد کارت خوانده نشد. عکس واضح‌تر یا کد را دستی وارد کنید.';
         } catch (e) {
           if (message) message.textContent = 'تصویر قابل خواندن نیست.';
         } finally {
-          URL.revokeObjectURL(url);
+          URL.revokeObjectURL(objectUrl);
           event.target.value = '';
         }
       });
@@ -233,8 +230,8 @@
   }
 
   global.ADMIN = {
-    q, all, reason, manage, bindGate, clearPassword,
-    states, clock, day, clean, fullname, kidsOf, place, who, stateClass,
+    q, all, fa, base, url, reason, manage, bindGate, clearPassword,
+    states, clock, day, clean, fullname, kidsOf, companionsOf, place, who, stateClass, modeText,
     button, contact, fillSelect, initScan
   };
 })(window);
