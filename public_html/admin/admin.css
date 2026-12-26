@@ -17,7 +17,8 @@ code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
 
 nav.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #676b68}
 nav.top .brand img{display:block;width:78px}
-nav.top .mark{width:70px}
+nav.top .mark{display:block;width:70px}
+nav.top .mark img{display:block;width:100%}
 nav.top .slogan{margin:0;text-align:center;font:clamp(1rem,2vw,1.5rem)/1.5 noise}
 nav.panels{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #3b434c;font-size:.98rem}
 nav.panels a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}

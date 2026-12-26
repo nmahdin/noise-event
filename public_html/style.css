@@ -22,7 +22,8 @@ code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-
 /* ---------- سربرگ: فقط شعار در مرکز ---------- */
 nav.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid #676b68}
 nav.top .brand img{display:block;width:96px}
-nav.top .mark{width:88px}
+nav.top .mark{display:block;width:88px}
+nav.top .mark img{display:block;width:100%}
 nav.top .slogan{margin:0;text-align:center;font:clamp(1.05rem,2.2vw,1.7rem)/1.5 noise;color:var(--ink)}
 
 /* ---------- چیدمان ---------- */
