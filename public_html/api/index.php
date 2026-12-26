@@ -57,6 +57,15 @@ try {
     // دیتابیس‌های قبلی ستون دعوت‌کننده را ندارند؛ یک‌بار اضافه می‌شود.
     if(!in_array('inviter',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true))
         $db->exec('ALTER TABLE invites ADD COLUMN inviter TEXT');
+    // غرفهٔ کودک: «ورود به برنامه» (entered) از «ورود به غرفه» (booth) جداست.
+    if(!in_array('booth',array_column(run('PRAGMA table_info(people)')->fetchAll(),'name'),true)){
+        $db->exec('ALTER TABLE people ADD COLUMN booth INTEGER');
+    }
+    if(setting('kids_booth')===''){
+        // دادهٔ قدیمی: ورود کودک همان ورود به غرفه بود.
+        $db->exec('UPDATE people SET booth=entered WHERE child=1 AND entered IS NOT NULL AND booth IS NULL');
+        run("INSERT INTO settings VALUES('kids_booth','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+    }
     $db->exec('CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY,hits INTEGER,expires INTEGER)');
     $db->exec("CREATE TABLE IF NOT EXISTS parties(owner INTEGER PRIMARY KEY,kind TEXT,ref TEXT,pin TEXT);
     CREATE TABLE IF NOT EXISTS people(code TEXT PRIMARY KEY,owner INTEGER,name TEXT,child INTEGER,entered INTEGER,departed INTEGER);
@@ -382,13 +391,16 @@ try {
             $db->exec('BEGIN IMMEDIATE');
             $k=run('SELECT p.* FROM people p WHERE p.child=1 AND p.code=?',[$child])->fetch();
             if(!$k)$notice='کودک پیدا نشد.';
-
-            elseif($d['move']==='in'&&!$k['entered']||$d['move']==='in'&&$k['departed']){
-                run('UPDATE people SET entered=?,departed=NULL WHERE code=?',[$now,$child]);
-                $changed=true;$notice='ورود کودک ثبت شد.';
-            }elseif($d['move']==='out'&&$k['entered']&&!$k['departed']){
+            /* ورود به غرفه: ورود به برنامه را دست نمی‌زند، و اگر کودک هنوز وارد برنامه نشده بود همان لحظه ثبت می‌شود. */
+            elseif($d['move']==='in'&&(empty($k['booth'])||$k['departed'])){
+                run('UPDATE people SET booth=?,departed=NULL,entered=CASE WHEN entered IS NULL THEN ? ELSE entered END WHERE code=?',[$now,$now,$child]);
+                $changed=true;
+                $notice=empty($k['entered'])?'ورود کودک به برنامه و غرفه ثبت شد.':'ورود کودک به غرفه ثبت شد.';
+            }
+            /* تحویل از غرفه: کودک از غرفه بیرون می‌رود ولی ورودش به برنامه پاک نمی‌شود. */
+            elseif($d['move']==='out'&&!empty($k['booth'])&&empty($k['departed'])){
                 run('UPDATE people SET departed=? WHERE code=?',[$now,$child]);
-                $changed=true;$notice='خروج کودک ثبت شد.';
+                $changed=true;$notice='تحویل کودک از غرفه ثبت شد؛ ورودش به برنامه محفوظ است.';
             }else $notice='وضعیت تغییر کرده است. فهرست را بررسی کنید.';
             if($changed)run('INSERT INTO moves(code,stamp,direction) VALUES(?,?,?)',[$child,$now,$d['move']]);
             $db->exec('COMMIT');

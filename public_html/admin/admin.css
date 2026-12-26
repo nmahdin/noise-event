@@ -179,10 +179,10 @@ dialog:has(.entry-people){width:min(94vw,560px)}
 .entry-search .inline-field{display:grid;gap:6px;max-width:420px}
 .entry-search input{min-height:48px}
 .find-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.find-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  border:1px solid var(--line);background:var(--panel2);padding:10px 12px;min-height:56px}
-.find-row b{display:block;font-weight:600}
-.find-row small{display:block;color:var(--soft);font-size:.84rem;margin-top:2px}
-.find-actions{display:flex;align-items:center;gap:10px;flex:none}
+.find-row{display:grid;gap:6px;border:1px solid var(--line);background:var(--panel2);padding:10px 12px}
+.find-name{display:block;font-weight:600;font-size:1.02rem}
+.find-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.find-row small{color:var(--soft);font-size:.84rem}
+.find-actions{display:flex;align-items:center;gap:10px;flex:none;margin-inline-start:auto}
 .find-actions button{min-height:40px;padding-block:0;padding-inline:14px}
 .find-row .chip.ok{border-color:var(--g);color:var(--g)}

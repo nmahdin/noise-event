@@ -53,16 +53,19 @@
         visible.push({ person, row });
       });
     });
-    if (room) visible = visible.filter(({ person }) => A.place(person) === room);
+    if (room === 'وارد برنامه نشده') visible = visible.filter(({ person }) => !person.entered);
+    else if (room === 'به غرفه نیامده') visible = visible.filter(({ person }) => !person.booth);
+    else if (room) visible = visible.filter(({ person }) => A.place(person) === room);
 
-    const inRoom = visible.filter(({ person }) => person.entered && !person.departed).length;
+    const inEvent = visible.filter(({ person }) => person.entered).length;
+    const inRoom = visible.filter(({ person }) => person.booth && !person.departed).length;
     const delivered = visible.filter(({ person }) => person.departed).length;
     A.q('#countKids').textContent = fa(visible.length);
+    A.q('#countEvent').textContent = fa(inEvent);
     A.q('#countIn').textContent = fa(inRoom);
     A.q('#countOut').textContent = fa(delivered);
-    A.q('#countNone').textContent = fa(visible.length - inRoom - delivered);
-    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(visible.length) + ' کودک — ' + fa(inRoom)
-      + ' داخل غرفه — ' + fa(delivered) + ' تحویل‌شده — ' + fa(list.length) + ' خانواده';
+    A.q('#summary').textContent = 'در فهرست فعلی: ' + fa(visible.length) + ' کودک — ' + fa(inEvent)
+      + ' وارد برنامه — ' + fa(inRoom) + ' داخل غرفه — ' + fa(delivered) + ' تحویل از غرفه — ' + fa(list.length) + ' خانواده';
 
     const body = A.q('table.data tbody');
     body.replaceChildren();
@@ -74,6 +77,10 @@
       const code = document.createElement('code');
       code.textContent = person.code;
       cell(code);
+      const eventChip = document.createElement('span');
+      eventChip.className = 'chip' + (person.entered ? ' ok' : '');
+      eventChip.textContent = A.eventState(person);
+      cell(eventChip);
       const state = document.createElement('span');
       state.className = 'state ' + A.stateClass(person);
       state.textContent = A.place(person);
@@ -81,14 +88,19 @@
       cell(A.fullname(row));
       cell(A.contact(row));
       cell(person.entered ? A.clock(person.entered) : '—');
-      cell(person.departed ? A.clock(person.departed) : '—');
+      const boothCell = document.createElement('span');
+      boothCell.className = 'detail';
+      boothCell.textContent = person.departed
+        ? 'تحویل ' + A.clock(person.departed)
+        : person.booth ? 'ورود ' + A.clock(person.booth) : '—';
+      cell(boothCell);
       cell(A.button('پرونده', () => identify(person, row)));
     });
 
     if (!visible.length) {
       const row = body.insertRow();
       const td = row.insertCell();
-      td.colSpan = 8;
+      td.colSpan = 9;
       td.className = 'detail';
       td.textContent = 'کودکی پیدا نشد.';
     }
@@ -96,12 +108,18 @@
 
   function identify(person, row) {
     current = { person, row };
-    A.q('#dlgName').textContent = person.name + ' — ' + person.code + ' — ' + A.place(person);
+    A.q('#dlgName').textContent = person.name + ' — ' + person.code;
+    A.q('#dlgState').textContent = (person.entered
+      ? 'ورود به برنامه: ' + A.day(person.entered) + ' ' + A.clock(person.entered)
+      : 'ورود به برنامه ثبت نشده است.')
+      + ' — ' + (person.departed
+        ? 'غرفه: تحویل از غرفه در ' + A.clock(person.departed)
+        : person.booth ? 'غرفه: داخل غرفه از ' + A.clock(person.booth) : 'غرفه: به غرفه نیامده');
     A.q('#dlgGuardian').textContent = 'سرپرست: ' + A.fullname(row) + ' — ' + row.phone;
     A.q('#dlgHistory').textContent = moves.filter((m) => m.code === person.code)
       .map((m) => (m.direction === 'in' ? 'ورود ' : 'تحویل ') + A.day(m.stamp) + ' ' + A.clock(m.stamp))
       .join(' / ') || 'تا حالا ورود و خروجی ثبت نشده است.';
-    A.q('#move').textContent = A.place(person) === 'داخل غرفه' ? 'ثبت تحویل به سرپرست' : 'ثبت ورود کودک';
+    A.q('#move').textContent = A.place(person) === 'داخل غرفه' ? 'ثبت تحویل از غرفه' : 'ثبت ورود به غرفه';
     A.q('#verified').checked = false;
     dialog.showModal();
   }
@@ -200,12 +218,14 @@
     button.disabled = false;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('غرفه کودک', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
-    sheet.addRow(['کودک', 'کد', 'وضعیت', 'سرپرست', 'موبایل', 'تاریخ ثبت', 'ساعت ثبت', 'ساعت ورود', 'ساعت تحویل', 'دعوت‌کننده']);
+    sheet.addRow(['کودک', 'کد', 'ورود به برنامه', 'وضعیت غرفه', 'سرپرست', 'موبایل', 'تاریخ ثبت', 'ساعت ورود به برنامه', 'ساعت ورود به غرفه', 'ساعت تحویل از غرفه', 'دعوت‌کننده']);
     visible.forEach(({ person, row }) => {
       sheet.addRow([
-        person.name, person.code, A.place(person), A.fullname(row), row.phone,
-        A.day(row.created), A.clock(row.created),
-        person.entered ? A.clock(person.entered) : '', person.departed ? A.clock(person.departed) : '',
+        person.name, person.code, A.eventState(person), A.place(person), A.fullname(row), row.phone,
+        A.day(row.created),
+        person.entered ? A.clock(person.entered) : '',
+        person.booth ? A.clock(person.booth) : '',
+        person.departed ? A.clock(person.departed) : '',
         A.who(row, hosts)
       ]);
     });

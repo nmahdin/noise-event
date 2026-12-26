@@ -357,16 +357,20 @@
         : (hit.row.people.length ? 'سرپرست خانواده' : hit.row.kind);
       const entered = person ? person.entered : hit.row.entered;
 
+      /* خط اول: نام و نام خانوادگی — خط دوم: کد، نقش، شماره و دکمهٔ ثبت ورود */
       const item = document.createElement('li');
       item.className = 'find-row';
 
-      const box = document.createElement('div');
       const title = document.createElement('b');
+      title.className = 'find-name';
       title.textContent = name;
+
+      const line = document.createElement('div');
+      line.className = 'find-line';
+
       const meta = document.createElement('small');
       const phone = hit.row.phone ? A.fa(A.latin(hit.row.phone)) : '';
       meta.textContent = code + ' — ' + role + (phone ? ' — ' + phone : '');
-      box.append(title, meta);
 
       const chip = document.createElement('span');
       chip.className = 'chip' + (entered ? ' ok' : '');
@@ -382,7 +386,8 @@
       const actions = document.createElement('div');
       actions.className = 'find-actions';
       actions.append(chip, button);
-      item.append(box, actions);
+      line.append(meta, actions);
+      item.append(title, line);
       findList.append(item);
     });
     if (out) {

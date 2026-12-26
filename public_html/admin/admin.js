@@ -117,7 +117,9 @@
   const fullname = (row) => row.first_name + ' ' + row.last_name;
   const kidsOf = (row) => row.people.filter((p) => p.child);
   const companionsOf = (row) => row.people.filter((p) => !p.child);
-  const place = (person) => person.departed ? 'تحویل شده' : person.entered ? 'داخل غرفه' : 'وارد نشده';
+  /* غرفه: حضور در غرفه از ورود به برنامه جداست. */
+  const place = (person) => !person.booth ? 'به غرفه نیامده' : person.departed ? 'تحویل از غرفه' : 'داخل غرفه';
+  const eventState = (person) => person.entered ? 'وارد برنامه' : 'وارد برنامه نشده';
   const hostLabel = (row, hosts) => {
     const host = hosts.find((h) => h.ref === row.ref) || {};
     return host.label || (row.ref === 'Z' ? 'دعوت عمومی' : '');
@@ -125,7 +127,7 @@
   const who = (row, hosts) => row.inviter
     ? row.inviter + ' (دعوت مستقیم)'
     : row.ref ? row.ref + ' — ' + hostLabel(row, hosts) : 'عمومی';
-  const stateClass = (person) => person.departed ? 'out' : person.entered ? 'in' : 'none';
+  const stateClass = (person) => person.departed ? 'out' : person.booth ? 'in' : 'none';
   // رنگ هر وضعیت پیگیری: در انتظار، در حال بررسی، می‌آید، نمی‌آید، کنسل
   const tones = ['wait', 'review', 'yes', 'no', 'cancel'];
   const tone = (value) => tones[Number(value)] || 'wait';
@@ -263,7 +265,7 @@
 
   global.ADMIN = {
     q, all, fa, base, url, reason, manage, bindGate, clearPassword,
-    states, clock, day, clean, latin, loadExcel, fullname, kidsOf, companionsOf, place, who, stateClass, modeText,
+    states, clock, day, clean, latin, loadExcel, fullname, kidsOf, companionsOf, place, eventState, who, stateClass, modeText,
     tones, tone, toneOption, hostLabel,
     button, contact, fillSelect, initScan
   };
