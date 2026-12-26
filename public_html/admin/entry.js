@@ -280,8 +280,10 @@
 
   function matches(needle) {
     const found = [];
+    const digits = A.latin(needle).replace(/[^0-9]/g, '');
+    const hitPhone = (row) => digits.length >= 3 && A.latin(row.phone).replace(/[^0-9]/g, '').includes(digits);
     rows.forEach((row) => {
-      if (A.clean(A.fullname(row)).includes(needle)) found.push({ row, person: null });
+      if (A.clean(A.fullname(row)).includes(needle) || hitPhone(row)) found.push({ row, person: null });
       row.people.forEach((person) => {
         if (A.clean(person.name).includes(needle)) found.push({ row, person });
       });
@@ -317,7 +319,9 @@
     const needle = A.clean(findInput.value);
     const out = A.q('#findOutput');
     findList.replaceChildren();
-    if (needle.length < 2) {
+    const typed = A.latin(needle).replace(/[^0-9]/g, '');
+    const onlyDigits = typed.length === needle.replace(/\s/g, '').length && typed.length > 0;
+    if (needle.length < (onlyDigits ? 3 : 2)) {
       if (out) out.textContent = '';
       return;
     }
@@ -346,7 +350,8 @@
       const title = document.createElement('b');
       title.textContent = name;
       const meta = document.createElement('small');
-      meta.textContent = code + ' — ' + role;
+      const phone = hit.row.phone ? A.fa(A.latin(hit.row.phone)) : '';
+      meta.textContent = code + ' — ' + role + (phone ? ' — ' + phone : '');
       box.append(title, meta);
 
       const chip = document.createElement('span');
