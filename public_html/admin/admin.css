@@ -76,6 +76,23 @@ dialog h2{color:var(--g)}
 .switch{display:grid;gap:4px;border:1px solid var(--line);padding:14px}
 .switch label{display:flex;gap:10px;align-items:center;font-size:1.05rem;cursor:pointer}
 .switch small{color:var(--soft)}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block-start:6px}
+.share input{flex:1 1 260px;direction:ltr;text-align:left;font-size:.9rem}
+.q-list{display:grid;gap:10px;margin-block:12px}
+.q-item{border:1px solid var(--line);padding:12px;display:grid;gap:8px;background:var(--panel2)}
+.q-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.q-head b{color:var(--g)}
+.q-kind{font-size:.85rem;color:var(--soft);border:1px solid var(--line);padding:2px 8px;white-space:nowrap}
+.chart{border:1px solid var(--line);padding:12px;margin-block:10px;background:var(--panel)}
+.chart h3{font-size:1.05rem;color:var(--ink);margin-block-end:4px}
+.bars{display:grid;gap:6px;margin-block-start:10px}
+.bar-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.92rem}
+.bar-row .track{display:block;height:14px;background:var(--panel2);border:1px solid var(--line)}
+.bar-row .track i{display:block;height:100%;background:var(--g)}
+.bar-row .k,.bar-row .v{color:var(--soft);min-width:2ch}
+.texts{display:grid;gap:8px;margin-block-start:8px}
+.texts blockquote{margin:0;padding:8px 10px;border-inline-start:3px solid var(--g);background:#1d252e;font-size:.95rem}
+.texts blockquote small{display:block;margin-block-start:4px}
 footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft)}
 @media(max-width:760px){
   body{width:94%}

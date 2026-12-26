@@ -1,0 +1,100 @@
+<?php
+$root = '../../';
+$title = 'نظرسنجی';
+$page = 'survey';
+$pageLibs = ['admin/exceljs.min.js'];
+$pageScript = 'admin/survey.js';
+require __DIR__ . '/../inc/top.php';
+?>
+<h1>نظرسنجی</h1>
+<p class="muted">سؤال‌ها را همین‌جا می‌سازی، نظرسنجی را باز و بسته می‌کنی و نتیجه‌ها را می‌بینی. لینک عمومی نظرسنجی <code>/survey/</code> است و می‌شود آن را با حرف دعوت‌کننده هم فرستاد: <code>/survey/?ref=A</code>.</p>
+
+<form class="panel gate" id="gate">
+  <label for="pin">رمز مدیریت</label>
+  <div class="bar">
+    <input id="pin" type="password" autocomplete="current-password" required placeholder="رمز مدیریت" style="flex:1 1 200px">
+    <button type="submit">ورود</button>
+  </div>
+  <small>رمز در همین مرورگر و تا بسته شدن نشست نگه داشته می‌شود.</small>
+  <output id="gateOutput" role="status" aria-live="polite"></output>
+</form>
+
+<div id="desk" hidden>
+  <div class="panel">
+    <h2>وضعیت نظرسنجی</h2>
+    <div class="switch-list">
+      <div class="switch">
+        <label>
+          <input type="checkbox" id="open">
+          <span>نظرسنجی باز است</span>
+        </label>
+        <small>وقتی خاموش باشد، صفحهٔ <code>/survey/</code> پیام «نظرسنجی بسته است» نشان می‌دهد و سرور پاسخ تازه را رد می‌کند. بستن نظرسنجی روی ثبت‌نام و پذیرش اثری ندارد.</small>
+      </div>
+    </div>
+    <div class="bar">
+      <button type="button" id="saveOpen">ذخیرهٔ وضعیت</button>
+      <button type="button" class="ghost" id="reload">بازخوانی از سرور</button>
+    </div>
+    <div class="share">
+      <input type="text" id="surveyUrl" readonly aria-label="لینک عمومی نظرسنجی">
+      <button type="button" class="ghost" id="copyUrl">کپی لینک</button>
+      <a class="btn small ghost" id="openUrl" href="../../survey/" target="_blank" rel="noopener">باز کردن</a>
+    </div>
+    <output id="surveyNotice" role="status" aria-live="polite"></output>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><b id="countAnswers">۰</b><span>پاسخ ثبت‌شده</span></div>
+    <div class="tile"><b id="avgAll">—</b><span>میانگین امتیازها</span></div>
+    <div class="tile"><b id="countCode">۰</b><span>با کد پذیرش</span></div>
+    <div class="tile"><b id="countAnon">۰</b><span>بی‌نام</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>سؤال‌ها</h2>
+    <div id="questionList" class="q-list"></div>
+
+    <form id="addQuestion" class="bar" novalidate>
+      <select id="kind" aria-label="نوع سؤال">
+        <option value="rating">امتیاز ۱ تا ۵</option>
+        <option value="choice">چندگزینه‌ای</option>
+        <option value="text">متن آزاد</option>
+      </select>
+      <input id="prompt" type="text" maxlength="160" placeholder="متن سؤال" aria-label="متن سؤال" style="flex:1 1 260px">
+      <input id="options" type="text" maxlength="300" placeholder="گزینه‌ها با «،» جدا شوند" aria-label="گزینه‌ها" hidden style="flex:1 1 260px">
+      <label class="check"><input type="checkbox" id="required"><span>پاسخ اجباری</span></label>
+      <button type="submit" id="addQuestionBtn">افزودن سؤال</button>
+      <button type="button" class="ghost" id="cancelEdit" hidden>انصراف از ویرایش</button>
+    </form>
+    <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه بنویس و آن‌ها را با «،» جدا کن. حداکثر ۲۰ سؤال.</small>
+    <output id="questionNotice" role="status" aria-live="polite"></output>
+  </div>
+
+  <div class="panel">
+    <h2>نتیجه‌ها</h2>
+    <p class="muted">هر نمودار از پاسخ‌های ثبت‌شده ساخته می‌شود؛ با کم شدن پاسخ‌ها همه‌چیز خودکار به‌روز می‌شود.</p>
+    <div id="results"></div>
+  </div>
+
+  <div class="panel">
+    <div class="bar">
+      <input type="search" id="search" aria-label="جست‌وجو" placeholder="کد پذیرش یا متن پاسخ">
+      <select id="who" aria-label="نوع پاسخ‌دهنده">
+        <option value="">همهٔ پاسخ‌ها</option>
+        <option value="code">با کد پذیرش</option>
+        <option value="anon">بی‌نام</option>
+      </select>
+      <button type="button" id="refresh">تازه‌سازی</button>
+      <button type="button" class="ghost" id="export">اکسل نظرسنجی</button>
+    </div>
+    <p id="summary" class="muted"></p>
+    <div class="scroll">
+      <table class="data" id="answersTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <output id="notice" role="status" aria-live="polite"></output>
+  </div>
+</div>
+<?php require __DIR__ . '/../inc/bottom.php'; ?>

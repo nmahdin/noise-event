@@ -17,6 +17,7 @@ $adminUrls = [
     'admission' => [$root . 'admin/', 'پذیرش'],
     'kids' => [$root . 'admin/kids/', 'غرفه کودک'],
     'invite' => [$root . 'admin/invite/', 'لینک‌های دعوت'],
+    'survey' => [$root . 'admin/survey/', 'نظرسنجی'],
     'settings' => [$root . 'admin/settings/', 'تنظیمات'],
 ];
 ?><!doctype html>

@@ -12,7 +12,7 @@ function respond(array $data=[], int $status=200): void {
 if ($_SERVER['REQUEST_METHOD']!=='POST'||explode(';',$_SERVER['CONTENT_TYPE']??'')[0]!=='application/json') respond([],403);
 if (isset($_SERVER['HTTP_ORIGIN']) && !in_array($_SERVER['HTTP_ORIGIN'],['https://'.$_SERVER['HTTP_HOST'],'http://'.$_SERVER['HTTP_HOST']],true)) respond(['error'=>'origin'],403);
 $action=$_GET['action']??'';
-if(!in_array($action,['manage','rsvp','check','cards','host','status'],true))respond([],404);
+if(!in_array($action,['manage','rsvp','check','cards','host','status','form','survey'],true))respond([],404);
 $d=json_decode(file_get_contents('php://input',false,null,0,8192),true);
 if(!is_array($d))respond([],400);
 // api در public_html/api/index.php است؛ دو پله بالا یعنی ریشهٔ پروژه که noise-private کنارش است.
@@ -55,8 +55,28 @@ try {
     CREATE TABLE IF NOT EXISTS people(code TEXT PRIMARY KEY,owner INTEGER,name TEXT,child INTEGER,entered INTEGER,departed INTEGER);
     CREATE TABLE IF NOT EXISTS moves(id INTEGER PRIMARY KEY,code TEXT,stamp INTEGER,direction TEXT);
     CREATE TABLE IF NOT EXISTS hosts(ref TEXT PRIMARY KEY,label TEXT);
-    CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT)");
+    CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT);
+    CREATE TABLE IF NOT EXISTS survey_questions(id INTEGER PRIMARY KEY,kind TEXT NOT NULL,prompt TEXT NOT NULL,options TEXT NOT NULL DEFAULT '',required INTEGER NOT NULL DEFAULT 0,position INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS survey_answers(id INTEGER PRIMARY KEY,created INTEGER NOT NULL,code TEXT,ref TEXT,token TEXT);
+    CREATE TABLE IF NOT EXISTS survey_values(answer INTEGER NOT NULL,question INTEGER NOT NULL,value TEXT NOT NULL,PRIMARY KEY(answer,question));
+    CREATE UNIQUE INDEX IF NOT EXISTS survey_code ON survey_answers(code) WHERE code IS NOT NULL;
+    CREATE UNIQUE INDEX IF NOT EXISTS survey_token ON survey_answers(token) WHERE token IS NOT NULL");
     if($action==='check')respond(['ok'=>true]);
+    // سؤال‌های پیش‌فرض فقط یک‌بار ساخته می‌شوند؛ بعد از آن مدیر آزاد است هر سؤالی بسازد.
+    if(setting('survey_seeded')===''){
+        if((int)run('SELECT COUNT(*) FROM survey_questions')->fetchColumn()===0){
+            $seed=[
+                ['rating','تجربهٔ کلی از رویداد چقدر بود؟','',1],
+                ['rating','بازی توجه چقدر جذاب بود؟','',0],
+                ['rating','غرفه کودک چقدر خوب بود؟','',0],
+                ['choice','کدام بخش را بیشتر دوست داشتید؟',json_encode(['پذیرش','بازی توجه','غرفه کودک','فضای رویداد'],JSON_UNESCAPED_UNICODE),0],
+                ['text','پیشنهاد یا نظر شما چیست؟','',0]
+            ];
+            foreach($seed as $i=>$row)run('INSERT INTO survey_questions(kind,prompt,options,required,position) VALUES(?,?,?,?,?)',[$row[0],$row[1],$row[2],$row[3],$i+1]);
+        }
+        run("INSERT INTO settings VALUES('survey_seeded','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+        run("INSERT INTO settings VALUES('survey','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+    }
     $now=time();
     if($action==='host'){
         $refHost=strtoupper(trim((string)($d['ref']??'')));
@@ -71,12 +91,72 @@ try {
         $lim=hash('sha256','status'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
         run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$lim,$now+300]);
         if((int)run('SELECT hits FROM limits WHERE bucket=?',[$lim])->fetchColumn()>120)respond([],429);
-        respond(['mode'=>rsvpMode(),'open'=>rsvpMode()==='open']);
+        respond(['mode'=>rsvpMode(),'open'=>rsvpMode()==='open','survey'=>setting('survey')==='1']);
+    }
+    if($action==='form'){
+        $lim=hash('sha256','form'.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
+        run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$lim,$now+300]);
+        if((int)run('SELECT hits FROM limits WHERE bucket=?',[$lim])->fetchColumn()>120)respond([],429);
+        $token=is_string($d['token']??null)&&preg_match('/^[a-f0-9]{36}$/D',$d['token'])?hash('sha256',$d['token']):'';
+        $answered=$token!==''&&(bool)run('SELECT id FROM survey_answers WHERE token=?',[$token])->fetch();
+        $questions=[];
+        foreach(run('SELECT id,kind,prompt,options,required FROM survey_questions ORDER BY position,id')->fetchAll() as $q){
+            $questions[]=['id'=>(int)$q['id'],'kind'=>$q['kind'],'prompt'=>$q['prompt'],
+                'options'=>json_decode($q['options']?:'[]',true)?:[],'required'=>(bool)$q['required']];
+        }
+        respond(['open'=>setting('survey')==='1','answered'=>$answered,'questions'=>$questions]);
     }
     $bucket=hash('sha256',$action.($_SERVER['REMOTE_ADDR']??'local').intdiv($now,300));
     run('DELETE FROM limits WHERE expires<?',[$now]);
     $hits=(int)run('SELECT hits FROM limits WHERE bucket=?',[$bucket])->fetchColumn();
-    if($hits>=($action==='rsvp'?50:6))respond([],429);
+    if($hits>=($action==='rsvp'?50:($action==='survey'?40:6)))respond([],429);
+    if($action==='survey'){
+        if(setting('survey')!=='1')respond(['error'=>'closed'],423);
+        $token=is_string($d['token']??null)&&preg_match('/^[a-f0-9]{36}$/D',$d['token'])?$d['token']:'';
+        if($token==='')respond([],400);
+        $token=hash('sha256',$token);
+        $code=strtoupper(trim(digits((string)($d['code']??''))));
+        if($code!==''){
+            if(!preg_match('/^[A-Z][0-9]{3}$/D',$code))respond(['error'=>'code'],422);
+            if(!run('SELECT code FROM invites WHERE code=?',[$code])->fetch())respond(['error'=>'code'],422);
+            if(run('SELECT id FROM survey_answers WHERE code=?',[$code])->fetch())respond(['error'=>'done'],409);
+        }
+        if(run('SELECT id FROM survey_answers WHERE token=?',[$token])->fetch())respond(['error'=>'done'],409);
+        $ref=strtoupper(trim((string)($d['ref']??'')));
+        if(!preg_match('/^[A-Z]$/D',$ref))$ref='';
+        $raw=is_array($d['answers']??null)?$d['answers']:[];
+        $given=[];
+        foreach($raw as $key=>$value)$given[(int)$key]=$value;
+        $values=[];
+        foreach(run('SELECT id,kind,options,required FROM survey_questions')->fetchAll() as $q){
+            $id=(int)$q['id'];
+            $present=array_key_exists($id,$given);
+            $value=$present?$given[$id]:null;
+            $clean=null;
+            if($q['kind']==='rating'){
+                if(is_int($value)||(is_string($value)&&preg_match('/^[1-5]$/D',$value))){$clean=(int)$value;}
+            }elseif($q['kind']==='choice'){
+                $options=json_decode($q['options']?:'[]',true)?:[];
+                if(is_string($value)&&in_array($value,$options,true))$clean=$value;
+            }else{
+                if(is_string($value)){
+                    $text=trim($value);
+                    if($text!==''&&preg_match_all('/./us',$text)<=500)$clean=$text;
+                }
+            }
+            if($present&&$clean===null)respond(['error'=>'answer'],400);
+            if($clean===null&&(int)$q['required']===1)respond(['error'=>'answer'],400);
+            if($clean!==null)$values[$id]=$clean;
+        }
+        if(!$values)respond(['error'=>'answer'],400);
+        run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$bucket,$now+300]);
+        $db->exec('BEGIN IMMEDIATE');
+        run('INSERT INTO survey_answers(created,code,ref,token) VALUES(?,?,?,?)',[$now,$code!==''?$code:null,$ref!==''?$ref:null,$token]);
+        $id=(int)$db->lastInsertId();
+        foreach($values as $question=>$value)run('INSERT INTO survey_values(answer,question,value) VALUES(?,?,?)',[$id,$question,(string)$value]);
+        $db->exec('COMMIT');
+        respond(['ok'=>true,'answered'=>true]);
+    }
     if($action==='manage'){
         $pw=$config['password']??'';
         if(!is_string($pw)||preg_match_all('/./us',$pw)<6)respond([],503);
@@ -94,6 +174,62 @@ try {
             run("INSERT INTO settings VALUES('ended',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[(string)$ended]);
             $changed=true;
             $notice=$ended?'ثبت‌نام کامل بسته شد.':($full?'ثبت‌نام به دلیل تکمیل ظرفیت بسته شد.':'ثبت‌نام باز است.');
+        }
+        if(array_key_exists('surveyOpen',$d)){
+            $open=$d['surveyOpen']===true?1:0;
+            run("INSERT INTO settings VALUES('survey',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[(string)$open]);
+            $changed=true;
+            $notice=$open?'نظرسنجی باز شد.':'نظرسنجی بسته شد.';
+        }
+        if(is_array($d['surveyQuestion']??null)){
+            $q=$d['surveyQuestion'];
+            $kind=is_string($q['kind']??null)?$q['kind']:'';
+            if(!in_array($kind,['rating','choice','text'],true))respond([],400);
+            $prompt=trim((string)($q['prompt']??''));
+            if(!preg_match('/^[\p{L}\p{N}\p{M} ‌.,،:;؟?!()\-]{3,160}$/uD',$prompt))respond([],400);
+            $options=[];
+            if($kind==='choice'){
+                foreach((array)($q['options']??[]) as $option){
+                    $option=trim((string)$option);
+                    if($option!==''&&preg_match('/^[\p{L}\p{N}\p{M} ‌.,و()\-]{1,60}$/uD',$option))$options[]=$option;
+                }
+                $options=array_values(array_unique($options));
+                if(count($options)<2||count($options)>8)respond([],400);
+            }
+            $required=($q['required']??false)===true?1:0;
+            $id=isset($q['id'])&&is_int($q['id'])?$q['id']:0;
+            if($id>0){
+                $old=run('SELECT kind FROM survey_questions WHERE id=?',[$id])->fetch();
+                if(!$old)respond([],404);
+                if($old['kind']!==$kind&&(int)run('SELECT COUNT(*) FROM survey_values WHERE question=?',[$id])->fetchColumn()>0)respond([],409);
+                run('UPDATE survey_questions SET kind=?,prompt=?,options=?,required=? WHERE id=?',[$kind,$prompt,json_encode($options,JSON_UNESCAPED_UNICODE),$required,$id]);
+                $notice='سؤال ویرایش شد.';
+            }else{
+                if((int)run('SELECT COUNT(*) FROM survey_questions')->fetchColumn()>=20)respond([],400);
+                $position=(int)run('SELECT COALESCE(MAX(position),0)+1 FROM survey_questions')->fetchColumn();
+                run('INSERT INTO survey_questions(kind,prompt,options,required,position) VALUES(?,?,?,?,?)',[$kind,$prompt,json_encode($options,JSON_UNESCAPED_UNICODE),$required,$position]);
+                $notice='سؤال اضافه شد.';
+            }
+            $changed=true;
+        }
+        if(is_int($d['surveyQuestionDelete']??null)){
+            run('DELETE FROM survey_values WHERE question=?',[$d['surveyQuestionDelete']]);
+            run('DELETE FROM survey_questions WHERE id=?',[$d['surveyQuestionDelete']]);
+            $changed=true;
+            $notice='سؤال حذف شد.';
+        }
+        if(is_array($d['surveyQuestionMove']??null)&&in_array($d['surveyQuestionMove']['dir']??'',['up','down'],true)&&is_int($d['surveyQuestionMove']['id']??null)){
+            $move=$d['surveyQuestionMove'];
+            $list=run('SELECT id FROM survey_questions ORDER BY position,id')->fetchAll(PDO::FETCH_COLUMN);
+            $index=array_search($move['id'],array_map('intval',$list),true);
+            $swap=$index===false?-1:($move['dir']==='up'?$index-1:$index+1);
+            if($index!==false&&$swap>=0&&$swap<count($list)){
+                $a=(int)$list[$index];$b=(int)$list[$swap];
+                run('UPDATE survey_questions SET position=? WHERE id=?',[$swap+1,$a]);
+                run('UPDATE survey_questions SET position=? WHERE id=?',[$index+1,$b]);
+                $changed=true;
+            }
+            $notice='ترتیب سؤال‌ها تغییر کرد.';
         }
         if(isset($d['host'])){
             if(!preg_match('/^[A-Y]$/D',$d['host'])||!preg_match('/^[\p{L}\p{M} ‌-]{2,65}$/uD',trim($d['label']??''))) respond([],400);
@@ -124,7 +260,20 @@ try {
             $db->exec('COMMIT');
         }
         $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
-        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'changed'=>$changed,'notice'=>$notice]);
+        $surveyQuestions=[];
+        foreach(run('SELECT id,kind,prompt,options,required,position FROM survey_questions ORDER BY position,id')->fetchAll() as $q){
+            $surveyQuestions[]=['id'=>(int)$q['id'],'kind'=>$q['kind'],'prompt'=>$q['prompt'],
+                'options'=>json_decode($q['options']?:'[]',true)?:[],'required'=>(bool)$q['required'],'position'=>(int)$q['position']];
+        }
+        $values=[];
+        foreach(run('SELECT answer,question,value FROM survey_values')->fetchAll() as $v){
+            $values[(int)$v['answer']][]=['question'=>(int)$v['question'],'value'=>$v['value']];
+        }
+        $surveyAnswers=[];
+        foreach(run('SELECT id,created,code,ref FROM survey_answers ORDER BY id DESC')->fetchAll() as $a){
+            $surveyAnswers[]=['id'=>(int)$a['id'],'created'=>(int)$a['created'],'code'=>$a['code'],'ref'=>$a['ref'],'values'=>$values[(int)$a['id']]??[]];
+        }
+        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'survey'=>['open'=>setting('survey')==='1','questions'=>$surveyQuestions,'answers'=>$surveyAnswers],'changed'=>$changed,'notice'=>$notice]);
     }
     function ticket($id,$name,$code,$existing){
         $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();

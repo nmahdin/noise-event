@@ -66,8 +66,9 @@ button:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
 form.stacked{display:grid;gap:14px}
 .field{display:grid;gap:6px}
 .field>span{font-size:1.02rem}
-input,select{width:100%;min-width:0;font:1.15rem/1.7 light,sans-serif;padding:12px 14px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0}
-input:focus,select:focus{border-color:var(--g);outline:none}
+input,select,textarea{width:100%;min-width:0;font:1.15rem/1.7 light,sans-serif;padding:12px 14px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0}
+input:focus,select:focus,textarea:focus{border-color:var(--g);outline:none}
+textarea{font-size:1.05rem;line-height:1.9;resize:vertical}
 input[type=tel],input[type=number],input[dir=ltr],input[name=code]{direction:ltr;text-align:right}
 input[type=text]{direction:rtl}
 input[type=checkbox]{appearance:none;width:26px;height:26px;min-width:26px;padding:0;border:2px solid var(--g);background:var(--bg);display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer;border-radius:0}
@@ -83,6 +84,18 @@ output{display:block;color:var(--g);white-space:pre-line;margin-block-start:10px
 .notice b{color:var(--g)}
 #rsvpBanner:empty{display:none}
 .share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;word-break:break-all;font-size:1rem}
+
+/* ---------- نظرسنجی ---------- */
+.survey-questions{display:grid;gap:16px}
+.survey-q{display:grid;gap:10px}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:440px}
+.rate label{position:relative;cursor:pointer}
+.rate input{position:absolute;inset-inline-start:0;inset-block-start:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.rate span{display:grid;place-items:center;padding:13px 0;border:2px solid var(--line);background:var(--panel2);font:1.25rem noise;color:var(--ink)}
+.rate label:hover span{border-color:var(--g)}
+.rate input:checked+span{background:var(--g);border-color:var(--g);color:#171c23}
+.rate input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.detail{color:var(--soft);font-size:.92rem}
 
 /* ---------- بازی توجه ---------- */
 .game{width:min(100%,620px);margin-inline:auto}
