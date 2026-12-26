@@ -2,7 +2,7 @@
 $root = '../../';
 $title = 'غرفه کودک';
 $page = 'kids';
-$pageLibs = ['admin/exceljs.min.js', 'scan.js'];
+$pageLibs = ['scan.js'];
 $pageScript = 'admin/kids.js';
 require __DIR__ . '/../inc/top.php';
 ?>

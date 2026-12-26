@@ -264,6 +264,18 @@
   });
 
   A.q('#export').addEventListener('click', async () => {
+    const button = A.q('#export');
+    button.disabled = true;
+    notice.textContent = 'در حال آماده‌سازی فایل اکسل…';
+    let ExcelJS;
+    try {
+      ExcelJS = await A.loadExcel();
+    } catch (err) {
+      button.disabled = false;
+      notice.textContent = 'کتابخانهٔ اکسل بار نشد؛ اتصال را بررسی کن و دوباره بزن.';
+      return;
+    }
+    button.disabled = false;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('پذیرش', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
     sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);

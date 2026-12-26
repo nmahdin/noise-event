@@ -2,7 +2,7 @@
 $root = '../';
 $title = 'مهمان‌ها';
 $page = 'admission';
-$pageLibs = ['admin/exceljs.min.js'];
+$pageLibs = [];
 $pageScript = 'admin/admission.js';
 require __DIR__ . '/inc/top.php';
 ?>

@@ -49,6 +49,10 @@ try {
     umask(0077);
     $db=new PDO('sqlite:'.$dir.'/noise.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_STRINGIFY_FETCHES=>false]);
     $db->exec('PRAGMA busy_timeout=5000');
+    // WAL یعنی خواندن و نوشتن هم‌زمان، بدون قفل‌شدن صفحه‌ها هنگام ازدحام پذیرش.
+    $db->exec('PRAGMA journal_mode=WAL');
+    $db->exec('PRAGMA synchronous=NORMAL');
+    $db->exec('PRAGMA temp_store=MEMORY');
     $db->exec('CREATE TABLE IF NOT EXISTS invites(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE,first_name TEXT NOT NULL,last_name TEXT NOT NULL,created INTEGER NOT NULL,code TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL,contacted INTEGER NOT NULL DEFAULT 0,entered INTEGER,inviter TEXT)');
     // دیتابیس‌های قبلی ستون دعوت‌کننده را ندارند؛ یک‌بار اضافه می‌شود.
     if(!in_array('inviter',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true))
@@ -76,6 +80,12 @@ try {
         }
         run("INSERT INTO settings VALUES('companion_names','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
     }
+    // ایندکس‌های لازم برای جست‌وجوهای پرتکرار پنل؛ ساختشان یک‌بار است.
+    $db->exec("CREATE INDEX IF NOT EXISTS people_owner ON people(owner);
+    CREATE INDEX IF NOT EXISTS people_child ON people(child);
+    CREATE INDEX IF NOT EXISTS moves_code ON moves(code);
+    CREATE INDEX IF NOT EXISTS invites_created ON invites(created);
+    CREATE INDEX IF NOT EXISTS survey_values_question ON survey_values(question)");
     if($action==='check')respond(['ok'=>true]);
     // سؤال‌های پیش‌فرض فقط یک‌بار ساخته می‌شوند؛ بعد از آن مدیر آزاد است هر سؤالی بسازد.
     if(setting('survey_seeded')===''){
@@ -187,6 +197,8 @@ try {
 
         $changed=false;
         $notice='';
+        // هر چند وقت یک‌بار ردیف‌های منقضیِ جدول محدودیت پاک می‌شوند تا جدول بی‌نهایت رشد نکند.
+        if(random_int(0,49)===0)run('DELETE FROM limits WHERE expires<?',[$now]);
         if(is_array($d['settings']??null)){
             $full=($d['settings']['full']??false)===true?1:0;
             $ended=($d['settings']['ended']??false)===true?1:0;
@@ -311,13 +323,14 @@ try {
             }
             $kPhone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($kid['phone']??''))));
             if(!preg_match('/^09[0-9]{9}$/D',$kPhone))respond(['error'=>'phone'],422);
+            $db->exec('BEGIN IMMEDIATE');
+            // کد آزاد داخل تراکنش گرفته می‌شود تا دو غرفه هم‌زمان کد یکسان نگیرند.
             $freeKid=null;
             for($i=0;$i<900;$i++){
                 $candidate=(string)random_int(100,999);
                 if(!run('SELECT code FROM people WHERE code=?',[$candidate])->fetch()&&!run('SELECT code FROM invites WHERE code=?',[$candidate])->fetch()){$freeKid=$candidate;break;}
             }
-            if($freeKid===null)respond([],507);
-            $db->exec('BEGIN IMMEDIATE');
+            if($freeKid===null){$db->exec('ROLLBACK');respond([],507);}
             $ownerRow=run('SELECT id FROM invites WHERE phone=?',[$kPhone])->fetch();
             if($ownerRow){
                 $ownerId=(int)$ownerRow['id'];
@@ -401,7 +414,7 @@ try {
         foreach(run('SELECT id,created,code FROM survey_answers ORDER BY id DESC')->fetchAll() as $a){
             $surveyAnswers[]=['id'=>(int)$a['id'],'created'=>(int)$a['created'],'code'=>$a['code'],'values'=>$values[(int)$a['id']]??[]];
         }
-        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'survey'=>['open'=>setting('survey')==='1','questions'=>$surveyQuestions,'answers'=>$surveyAnswers],'changed'=>$changed,'notice'=>$notice]);
+        respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC LIMIT 300')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'survey'=>['open'=>setting('survey')==='1','questions'=>$surveyQuestions,'answers'=>$surveyAnswers],'changed'=>$changed,'notice'=>$notice]);
     }
     function ticket($id,$name,$code,$existing){
         $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();

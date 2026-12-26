@@ -33,7 +33,7 @@ $adminUrls = [
 <link rel="stylesheet" href="<?= $asset('ui.css') ?>">
 <title><?= htmlspecialchars($title, ENT_NOQUOTES, 'UTF-8') ?> | مدیریت نویز</title>
 </head>
-<body data-base="<?= $root ?>" data-admin="<?= $root ?>admin/">
+<body data-base="<?= $root ?>" data-admin="<?= $root ?>admin/" data-excel="<?= $asset('admin/exceljs.min.js') ?>">
 <nav class="top" aria-label="سربرگ">
   <a class="brand" href="<?= $root ?>"><img src="<?= $asset('n.svg') ?>" alt="نویز — صفحهٔ اول"></a>
   <p class="slogan">یک انتخاب متفاوت در نیمه‌شعبان</p>
