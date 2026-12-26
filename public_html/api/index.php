@@ -289,6 +289,40 @@ try {
             $changed=true;
             $notice='مهمان بدون کد ثبت شد: '.$gFirst.' '.$gLast;
         }
+        /* کودک مهمان در غرفه: نام و نام خانوادگی کودک + شمارهٔ تماس همراه. */
+        if(is_array($d['guestKid']??null)){
+            $kid=$d['guestKid'];
+            $kFirst=trim((string)($kid['first']??''));
+            $kLast=trim((string)($kid['last']??''));
+            foreach([$kFirst,$kLast] as $name){
+                if($name===''||preg_match_all('/./us',$name)>64)respond([],400);
+            }
+            $kPhone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($kid['phone']??''))));
+            if(!preg_match('/^09[0-9]{9}$/D',$kPhone))respond(['error'=>'phone'],422);
+            $freeKid=null;
+            for($i=0;$i<900;$i++){
+                $candidate=(string)random_int(100,999);
+                if(!run('SELECT code FROM people WHERE code=?',[$candidate])->fetch()&&!run('SELECT code FROM invites WHERE code=?',[$candidate])->fetch()){$freeKid=$candidate;break;}
+            }
+            if($freeKid===null)respond([],507);
+            $db->exec('BEGIN IMMEDIATE');
+            $ownerRow=run('SELECT id FROM invites WHERE phone=?',[$kPhone])->fetch();
+            if($ownerRow){
+                $ownerId=(int)$ownerRow['id'];
+                $added='کودک به پروندهٔ همین شماره اضافه شد.';
+            }else{
+                $token=strtoupper(bin2hex(random_bytes(4)));
+                run('INSERT INTO invites(phone,first_name,last_name,created,code,receipt,contacted) VALUES(?,?,?,?,?,?,?)',
+                    [$kPhone,'همراه کودک',$kLast,$now,'-G'.$token,hash('sha256',$token),2]);
+                $ownerId=(int)$db->lastInsertId();
+                run('INSERT INTO parties VALUES(?,?,?,?)',[$ownerId,'مهمان کودک','','']);
+                $added='همراه کودک با همین شماره ثبت شد.';
+            }
+            run('INSERT INTO people(code,owner,name,child) VALUES(?,?,?,1)',[$freeKid,$ownerId,$kFirst.' '.$kLast]);
+            $db->exec('COMMIT');
+            $changed=true;
+            $notice='کودک مهمان ثبت شد: '.$kFirst.' '.$kLast.' — کد '.$freeKid.'؛ '.$added;
+        }
         if(isset($d['code'])&&preg_match('/^[A-Z][0-9]{3}$/D',$d['code'])){
             $changed=run('UPDATE invites SET entered=? WHERE code=? AND entered IS NULL',[$now,$d['code']])->rowCount()===1
                 ||run('UPDATE people SET entered=? WHERE code=? AND child=0 AND entered IS NULL',[$now,$d['code']])->rowCount()===1;
@@ -316,7 +350,8 @@ try {
         foreach($rows as &$row){
             // کد و شمارهٔ داخلیِ مهمان بدون کد نمایش داده نمی‌شود.
             $row['guest']=is_string($row['code'])&&str_starts_with($row['code'],'-');
-            if($row['guest'])$row['phone']='';
+            // فقط مهمان بدون کدِ بدون شماره، شماره‌اش پنهان می‌ماند؛ همراه کودک شماره دارد.
+            if($row['guest']&&str_starts_with((string)$row['phone'],'guest-'))$row['phone']='';
         }
         unset($row);
         $surveyQuestions=[];

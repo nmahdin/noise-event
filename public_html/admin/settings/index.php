@@ -26,14 +26,14 @@ require __DIR__ . '/../inc/top.php';
     <div class="switch-list">
       <div class="switch">
         <label>
-          <input type="checkbox" id="full">
+          <input type="checkbox" role="switch" id="full">
           <span>تکمیل ظرفیت</span>
         </label>
         <small>برای وقتی که ظرفیت یا شمارهٔ کارت‌ها به پایان رسیده است. صفحه‌های ثبت‌نام پیام «ظرفیت تکمیل شده است» نشان می‌دهند و ثبت‌نام تازه پذیرفته نمی‌شود.</small>
       </div>
       <div class="switch">
         <label>
-          <input type="checkbox" id="ended">
+          <input type="checkbox" role="switch" id="ended">
           <span>پایان برنامه</span>
         </label>
         <small>برای بعد از پایان رویداد. بر تکمیل ظرفیت اولویت دارد و پیام «برنامه به پایان رسیده است» نمایش داده می‌شود.</small>

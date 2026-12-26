@@ -25,7 +25,7 @@ require __DIR__ . '/../inc/top.php';
     <div class="switch-list">
       <div class="switch">
         <label>
-          <input type="checkbox" id="open">
+          <input type="checkbox" role="switch" id="open">
           <span>نظرسنجی باز است</span>
         </label>
         <small>وقتی خاموش باشد، صفحهٔ <code>/survey/</code> پیام «نظرسنجی بسته است» نشان می‌دهد و سرور پاسخ تازه را رد می‌کند. بستن نظرسنجی روی ثبت‌نام و پذیرش اثری ندارد.</small>

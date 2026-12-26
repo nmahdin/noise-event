@@ -120,6 +120,31 @@
     notice.textContent = res ? res.notice : 'عملیات تأیید نشد.';
   });
 
+  /* کودک مهمان: نام و نام خانوادگی کودک + شمارهٔ همراه */
+  A.q('#guestKid').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = A.q('#guestKid');
+    const out = A.q('#guestKidNotice');
+    const first = form.elements.kfirst.value.trim();
+    const last = form.elements.klast.value.trim();
+    const phone = form.elements.kphone.value.trim();
+    if (!first || !last) {
+      out.textContent = 'نام و نام خانوادگی کودک را بنویس.';
+      return;
+    }
+    if (!/^0?9[0-9]{9}$/.test(A.latin(phone).replace(/[^0-9]/g, ''))) {
+      out.textContent = 'شمارهٔ تماس همراه را درست بنویس؛ مثل 09121234567.';
+      return;
+    }
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    const res = await attempt({ guestKid: { first, last, phone } });
+    button.disabled = false;
+    if (!res) { out.textContent = 'ثبت کودک انجام نشد؛ پیام بالا را ببین.'; return; }
+    form.reset();
+    out.textContent = res.notice || 'کودک مهمان ثبت شد.';
+  });
+
   A.q('#search').addEventListener('input', draw);
   ['#room', '#date'].forEach((id) => A.q(id).addEventListener('change', draw));
   A.q('#refresh').addEventListener('click', async () => {

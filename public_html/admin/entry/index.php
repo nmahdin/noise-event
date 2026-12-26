@@ -40,7 +40,7 @@ require __DIR__ . '/../inc/top.php';
     <small>کد پذیرش یک حرف و سه رقم است. «ثبت ورود همهٔ خانواده» ثبت‌کننده و همهٔ همراهان یک کد را با یک کلیک وارد می‌کند؛ لازم نیست کارت‌ها را تک‌به‌تک اسکن کنی. کد سه‌رقمی مخصوص کودک است و این‌جا ثبت نمی‌شود.</small>
     <video id="preview" hidden muted playsinline></video>
     <output id="notice" role="status" aria-live="polite"></output>
-    <h3>آخرین ورودها</h3>
+    <h3>۷ ورود آخر</h3>
     <ul class="recent" id="recent"></ul>
   </div>
 

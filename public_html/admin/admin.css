@@ -76,6 +76,12 @@ dialog h2{color:var(--g)}
 .switch{display:grid;gap:4px;border:1px solid var(--line);padding:14px}
 .switch label{display:flex;gap:10px;align-items:center;font-size:1.05rem;cursor:pointer}
 .switch small{color:var(--soft)}
+/* کلید روشن/خاموش جابه‌جاشونده به‌جای چک‌باکس */
+.switch input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:54px;height:28px;padding:0;margin:0;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:background .15s,border-color .15s}
+.switch input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;background:var(--soft);transition:inset-inline-start .15s,background .15s}
+.switch input[type=checkbox]:checked{background:var(--g);border-color:var(--g)}
+.switch input[type=checkbox]:checked::after{inset-inline-start:29px;background:#171c23}
+.switch input[type=checkbox]:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 .share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block-start:6px}
 .share input{flex:1 1 260px;direction:ltr;text-align:left;font-size:.9rem}
 .q-list{display:grid;gap:10px;margin-block:12px}

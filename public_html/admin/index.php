@@ -36,6 +36,11 @@ require __DIR__ . '/inc/top.php';
       <select id="status" aria-label="وضعیت پیگیری">
         <option value="">همهٔ پیگیری‌ها</option>
       </select>
+      <select id="presence" aria-label="وضعیت حضور">
+        <option value="">همهٔ مهمان‌ها</option>
+        <option value="in">فقط حاضران</option>
+        <option value="out">فقط واردنشده‌ها</option>
+      </select>
       <button type="button" id="refresh">تازه‌سازی</button>
       <button type="button" class="ghost" id="export">اکسل پذیرش</button>
     </div>

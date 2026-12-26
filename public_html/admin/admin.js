@@ -96,6 +96,7 @@
   const states = ['در انتظار پیگیری', 'پیگیری قبلی، تعیین وضعیت', 'پیگیری انجام شد و می‌آید', 'نمی‌آید', 'کنسل کرده است'];
   const clock = (t) => new Date(t * 1000).toLocaleTimeString('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
   const day = (t) => new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Asia/Tehran' }).format(t * 1000);
+  const latin = (s) => String(s).replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16));
   const clean = (s) => String(s).replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) % 16)).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[ ‌-]/g, '').toUpperCase();
   const fullname = (row) => row.first_name + ' ' + row.last_name;
   const kidsOf = (row) => row.people.filter((p) => p.child);
@@ -246,7 +247,7 @@
 
   global.ADMIN = {
     q, all, fa, base, url, reason, manage, bindGate, clearPassword,
-    states, clock, day, clean, fullname, kidsOf, companionsOf, place, who, stateClass, modeText,
+    states, clock, day, clean, latin, fullname, kidsOf, companionsOf, place, who, stateClass, modeText,
     tones, tone, toneOption, hostLabel,
     button, contact, fillSelect, initScan
   };

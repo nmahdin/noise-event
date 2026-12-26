@@ -68,7 +68,7 @@
       list.append(item);
       return;
     }
-    people.slice(0, 6).forEach((person) => {
+    people.slice(0, 7).forEach((person) => {
       const item = document.createElement('li');
       const name = document.createElement('span');
       name.textContent = person.name;

@@ -84,6 +84,7 @@
     const date = A.q('#date').value;
     const refFilter = A.q('#ref').value;
     const status = A.q('#status').value;
+    const presence = A.q('#presence') ? A.q('#presence').value : '';
 
     const list = rows.filter((row) =>
       (!date || A.day(row.created) === date)
@@ -107,6 +108,10 @@
       visible.push({ person: { name: A.fullname(row), code: row.code, entered: row.entered }, row, main: true });
       companionsOf(row).forEach((person) => visible.push({ person, row, main: false }));
     });
+
+    // صافی حضور: فقط اعضایی که وارد شده‌اند یا فقط واردنشده‌ها
+    if (presence === 'in') visible = visible.filter(({ person }) => !!person.entered);
+    if (presence === 'out') visible = visible.filter(({ person }) => !person.entered);
 
     const body = A.q('table.data tbody');
     body.replaceChildren();
@@ -180,7 +185,9 @@
   }
 
   A.q('#search').addEventListener('input', draw);
-  ['#date', '#ref', '#status'].forEach((id) => A.q(id).addEventListener('change', draw));
+  ['#date', '#ref', '#status', '#presence'].forEach((id) => {
+    if (A.q(id)) A.q(id).addEventListener('change', draw);
+  });
   A.q('#refresh').addEventListener('click', async () => {
     if (await attempt({})) notice.textContent = 'فهرست تازه شد.';
   });
