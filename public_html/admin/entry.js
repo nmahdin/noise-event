@@ -13,6 +13,7 @@
     fillInviters(res.hosts || []);
     countUsers();
     drawRecent();
+    drawFind();
   }
 
   /* دعوت‌کننده از فهرست انتخاب می‌شود؛ آخرین گزینه حرف Z برای دعوت عمومی و آزاد است. */
@@ -271,6 +272,116 @@
     A.q('#ginviter').value = 'Z';
     out.textContent = 'مهمان بدون کد ثبت شد: ' + first + ' ' + last;
   });
+
+  /* ---------- جست‌وجوی نام و ثبت ورود سریع از همان فهرست ---------- */
+  const findInput = A.q('#findName');
+  const findList = A.q('#findList');
+  const MAX_RESULTS = 8;
+
+  function matches(needle) {
+    const found = [];
+    rows.forEach((row) => {
+      if (A.clean(A.fullname(row)).includes(needle)) found.push({ row, person: null });
+      row.people.forEach((person) => {
+        if (A.clean(person.name).includes(needle)) found.push({ row, person });
+      });
+    });
+    return found;
+  }
+
+  async function enterFrom(hit) {
+    const out = A.q('#findOutput');
+    if (out) out.textContent = '';
+    if (!hit.person) {
+      if (hit.row.people.length) { openFamily(hit.row); return; }
+      if (hit.row.entered) {
+        notice.textContent = 'این نفر قبلاً وارد شده است — ' + A.fullname(hit.row) + ' — ' + A.clock(hit.row.entered);
+        return;
+      }
+      const res = await attempt({ enterCodes: [hit.row.code] });
+      if (!res) return;
+      notice.textContent = (res.changed ? 'ورود ثبت شد ✓ ' : 'قبلاً وارد شده بود — ') + A.fullname(hit.row);
+      return;
+    }
+    if (hit.person.entered) {
+      notice.textContent = 'این نفر قبلاً وارد شده است — ' + hit.person.name + ' — ' + A.clock(hit.person.entered);
+      return;
+    }
+    const res = await attempt({ enterCodes: [hit.person.code] });
+    if (!res) return;
+    notice.textContent = (res.changed ? 'ورود ثبت شد ✓ ' : 'قبلاً وارد شده بود — ') + hit.person.name;
+  }
+
+  function drawFind() {
+    if (!findList) return;
+    const needle = A.clean(findInput.value);
+    const out = A.q('#findOutput');
+    findList.replaceChildren();
+    if (needle.length < 2) {
+      if (out) out.textContent = '';
+      return;
+    }
+    const hits = matches(needle);
+    if (!hits.length) {
+      const item = document.createElement('li');
+      item.className = 'muted';
+      item.textContent = 'کسی با این نام پیدا نشد.';
+      findList.append(item);
+      if (out) out.textContent = '';
+      return;
+    }
+    hits.slice(0, MAX_RESULTS).forEach((hit) => {
+      const person = hit.person;
+      const name = person ? person.name : A.fullname(hit.row);
+      const code = person ? person.code : hit.row.code;
+      const role = person
+        ? (person.child ? 'کودک' : 'همراه')
+        : (hit.row.people.length ? 'سرپرست خانواده' : hit.row.kind);
+      const entered = person ? person.entered : hit.row.entered;
+
+      const item = document.createElement('li');
+      item.className = 'find-row';
+
+      const box = document.createElement('div');
+      const title = document.createElement('b');
+      title.textContent = name;
+      const meta = document.createElement('small');
+      meta.textContent = code + ' — ' + role;
+      box.append(title, meta);
+
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (entered ? ' ok' : '');
+      chip.textContent = entered ? 'وارد شده' : 'وارد نشده';
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = 'ثبت ورود';
+      button.disabled = !!entered;
+      button.addEventListener('click', () => enterFrom(hit));
+
+      const actions = document.createElement('div');
+      actions.className = 'find-actions';
+      actions.append(chip, button);
+      item.append(box, actions);
+      findList.append(item);
+    });
+    if (out) {
+      out.textContent = hits.length > MAX_RESULTS
+        ? A.fa(hits.length - MAX_RESULTS) + ' نتیجهٔ دیگر هم هست؛ نام را دقیق‌تر بنویس.'
+        : '';
+    }
+  }
+
+  if (findInput) {
+    findInput.addEventListener('input', drawFind);
+    findInput.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      const button = findList.querySelector('.find-row button:not([disabled])');
+      if (button) button.click();
+    });
+  }
 
   A.bindGate(load);
 })();

@@ -51,6 +51,16 @@ require __DIR__ . '/../inc/top.php';
       <output id="familyOutput" role="status" aria-live="polite"></output>
     </dialog>
     <video id="preview" hidden muted playsinline></video>
+
+    <div class="entry-search" id="searchPanel">
+      <h3>جست‌وجوی نام</h3>
+      <label class="inline-field"><span>نام یا نام خانوادگی</span>
+        <input id="findName" type="search" placeholder="مثلاً سارا یا احمدی" autocomplete="off" enterkeyhint="go">
+      </label>
+      <small id="findHint">همان لحظه فیلتر می‌شود. «ثبت ورود» هر ردیف را بزن، یا Enter بزن تا ورود اولین نتیجه ثبت شود.</small>
+      <ul class="find-list" id="findList"></ul>
+      <output id="findOutput" role="status" aria-live="polite"></output>
+    </div>
     <output id="notice" role="status" aria-live="polite"></output>
     <h3>۷ ورود آخر</h3>
     <ul class="recent" id="recent"></ul>
