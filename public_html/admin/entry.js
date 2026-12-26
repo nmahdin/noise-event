@@ -36,14 +36,17 @@
   function countUsers() {
     let people = 0;
     let present = 0;
+    let everyone = 0;
     let guests = 0;
     rows.forEach((row) => {
       if (row.guest) guests += 1;
       people += 1 + companions(row).length;
       present += Number(!!row.entered) + companions(row).filter((p) => p.entered).length;
+      everyone += 1 + row.people.length;
+      present += row.people.filter((p) => p.child && p.entered).length;
     });
     if (A.q('#countIn')) A.q('#countIn').textContent = A.fa(present);
-    if (A.q('#countWait')) A.q('#countWait').textContent = A.fa(Math.max(0, people - present));
+    if (A.q('#countWait')) A.q('#countWait').textContent = A.fa(Math.max(0, everyone - present));
     if (A.q('#countPeople')) A.q('#countPeople').textContent = A.fa(people);
     if (A.q('#countGuests')) A.q('#countGuests').textContent = A.fa(guests);
   }
@@ -96,22 +99,100 @@
     }
   }
 
-  /* ورود همهٔ خانواده با یک کد، بدون اسکن تک‌به‌تک */
-  A.q('#familyIn').addEventListener('click', async () => {
-    const input = A.q('#check input');
-    const code = A.clean(input.value);
-    if (!/^[A-Z][0-9]{3}$/.test(code)) {
-      notice.textContent = 'کد پذیرش باید یک حرف و سه رقم باشد؛ مثل A123.';
-      input.focus();
-      return;
+  /* ---------- پنجرهٔ ثبت ورود خانواده ---------- */
+  const dialog = A.q('#familyDialog');
+  let pending = null; // { row, codes: Set }
+
+  const roleOf = (row, person) => (person.child ? 'کودک' : 'همراه');
+
+  function openFamily(row) {
+    const list = A.q('#familyList');
+    const note = A.q('#familyNote');
+    const out = A.q('#familyOutput');
+    list.replaceChildren();
+    out.textContent = '';
+    pending = { row, codes: new Set([row.code]) };
+
+    const item = (title, sub, person, locked) => {
+      const li = document.createElement('li');
+      li.className = 'entry-person';
+      const text = document.createElement('div');
+      const name = document.createElement('b');
+      name.textContent = title;
+      const meta = document.createElement('small');
+      meta.textContent = sub;
+      text.append(name, meta);
+      li.append(text);
+
+      if (locked) {
+        const chip = document.createElement('span');
+        chip.className = 'chip ok';
+        chip.textContent = person.entered ? 'قبلاً وارد شده' : 'حاضر';
+        li.append(chip);
+        return li;
+      }
+      if (person.entered) {
+        const chip = document.createElement('span');
+        chip.className = 'chip ok';
+        chip.textContent = 'قبلاً وارد شده';
+        li.append(chip);
+        return li;
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'switch';
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.setAttribute('role', 'switch');
+      box.checked = true;
+      box.dataset.code = person.code;
+      const caption = document.createElement('span');
+      caption.textContent = 'حاضر است';
+      label.append(box, caption);
+      wrap.append(label);
+      box.addEventListener('change', () => {
+        if (box.checked) pending.codes.add(person.code);
+        else pending.codes.delete(person.code);
+        caption.textContent = box.checked ? 'حاضر است' : 'غایب';
+        summarize();
+      });
+      li.append(wrap);
+      pending.codes.add(person.code);
+      return li;
+    };
+
+    list.append(item(A.fullname(row), 'سرپرست — ' + row.code, { entered: row.entered }, true));
+    row.people.forEach((person) => {
+      list.append(item(person.name, roleOf(row, person) + ' — ' + person.code, person, false));
+    });
+
+    function summarize() {
+      note.textContent = 'سرپرست همیشه ثبت می‌شود. کلید هر نفر را خاموش کن تا در ورود ثبت نشود. '
+        + 'اکنون ' + A.fa(pending.codes.size) + ' نفر از ' + A.fa(1 + row.people.length) + ' نفر انتخاب شده‌اند.';
     }
-    input.value = code;
-    const button = A.q('#familyIn');
+    summarize();
+    dialog.showModal();
+  }
+
+  A.q('#familyCancel').addEventListener('click', () => {
+    dialog.close();
+    pending = null;
+    A.q('#check input').focus();
+  });
+
+  A.q('#familyConfirm').addEventListener('click', async () => {
+    if (!pending) return;
+    const button = A.q('#familyConfirm');
+    const out = A.q('#familyOutput');
+    const codes = [...pending.codes];
     button.disabled = true;
-    const res = await attempt({ family: code });
+    const res = await attempt({ enterCodes: codes });
     button.disabled = false;
-    if (!res) return;
-    notice.textContent = res.notice || (res.changed ? 'ورود خانواده ثبت شد ✓' : 'همهٔ اعضای این خانواده قبلاً وارد شده بودند.');
+    if (!res) { out.textContent = 'ثبت ورود انجام نشد؛ پیام بالای صفحه را ببین.'; return; }
+    dialog.close();
+    pending = null;
+    notice.textContent = res.notice || (res.changed ? 'ورود ' + A.fa(codes.length) + ' نفر ثبت شد ✓' : 'این افراد قبلاً وارد شده بودند.');
+    const input = A.q('#check input');
     input.value = '';
     input.focus();
   });
@@ -120,26 +201,44 @@
     event.preventDefault();
     const input = event.target.querySelector('input');
     const code = A.clean(input.value);
-    input.select();
-    if (/^[0-9]{3}$/.test(code)) {
-      notice.innerHTML = 'این کد کودک است. ثبت ورود و تحویل کودک فقط در <a href="../kids/">غرفه کودک</a> انجام می‌شود.';
+    if (!/^[A-Z][0-9]{3}$/.test(code) && !/^[0-9]{3}$/.test(code)) {
+      notice.textContent = 'کد پذیرش یک حرف و سه رقم است (مثل A123)؛ کد کودک سه رقم است (مثل 101).';
+      input.select();
       return;
     }
-    if (!/^[A-Z][0-9]{3}$/.test(code)) {
-      notice.textContent = 'کد پذیرش باید یک حرف و سه رقم باشد؛ مثل A123.';
+    input.value = code;
+
+    const owner = rows.find((row) => row.code === code);
+    const holder = rows.find((row) => row.people.some((person) => person.code === code));
+    const done = (message) => {
+      notice.textContent = message;
+      input.value = '';
+      input.select();
+    };
+
+    if (owner && owner.people.length) {
+      /* سرپرستِ خانواده: پنجرهٔ حاضر/غایب باز می‌شود، حتی اگر بعضی‌ها آمده باشند */
+      const waiting = !owner.entered || owner.people.some((person) => !person.entered);
+      if (waiting) { openFamily(owner); return; }
+      done('همهٔ اعضای این خانواده قبلاً وارد شده‌اند — ' + A.fullname(owner));
       return;
     }
-    const res = await attempt({ code });
+
+    if (!owner && !holder) {
+      notice.textContent = 'این کد در فهرست پذیرش نیست.';
+      input.select();
+      return;
+    }
+
+    /* یک نفر تنها (سرپرست بی‌همراه، همراه یا کودک): همان لحظه ثبت می‌شود */
+    const res = await attempt({ enterCodes: [code] });
     if (!res) return;
-    const persons = [];
-    rows.forEach((row) => {
-      persons.push({ name: A.fullname(row), code: row.code, entered: row.entered });
-      companions(row).forEach((p) => persons.push({ name: p.name, code: p.code, entered: p.entered }));
-    });
-    const person = persons.find((p) => p.code === code);
-    notice.textContent = !person
-      ? 'این کد در فهرست پذیرش نیست.'
-      : (res.changed ? 'ورود ثبت شد ✓ ' : 'قبلاً وارد شده بود — ') + person.name + ' — ' + A.clock(person.entered);
+    const freshOwner = rows.find((row) => row.code === code);
+    const fresh = freshOwner
+      || rows.flatMap((row) => row.people).find((person) => person.code === code);
+    const name = freshOwner ? A.fullname(freshOwner) : (fresh ? fresh.name : code);
+    const stamp = fresh ? A.clock(fresh.entered) : '';
+    done((res.changed ? 'ورود ثبت شد ✓ ' : 'قبلاً وارد شده بود — ') + name + ' — ' + stamp);
   });
 
   A.initScan({

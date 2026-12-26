@@ -33,13 +33,23 @@ require __DIR__ . '/../inc/top.php';
       <label class="inline-field"><span>کد پذیرش</span>
         <input aria-label="کد پذیرش" required maxlength="4" placeholder="A123" autocapitalize="characters" autocomplete="off">
       </label>
-      <button type="submit">ثبت ورود یک نفر</button>
-      <button type="button" id="familyIn">ثبت ورود همهٔ خانواده</button>
+      <button type="submit">ثبت ورود</button>
       <button type="button" class="ghost" id="scan">اسکن با دوربین</button>
       <button type="button" class="ghost" onclick="document.getElementById('file').click()">خواندن عکس کارت</button>
       <input hidden type="file" accept="image/*" id="file">
     </form>
-    <small>کد پذیرش یک حرف و سه رقم است. «ثبت ورود همهٔ خانواده» ثبت‌کننده و همهٔ همراهان یک کد را با یک کلیک وارد می‌کند؛ لازم نیست کارت‌ها را تک‌به‌تک اسکن کنی. کد سه‌رقمی مخصوص کودک است و این‌جا ثبت نمی‌شود.</small>
+    <small>کد را بزن و «ثبت ورود» را بفشار. اگر کد برای یک نفر تنها باشد همان لحظه ثبت می‌شود؛ اگر سرپرست همراه یا کودک داشته باشد، پنجره‌ای باز می‌شود که هر نفر را حاضر یا غایب کنی.</small>
+
+    <dialog id="familyDialog" aria-labelledby="familyTitle">
+      <h2 id="familyTitle">ثبت ورود</h2>
+      <p class="muted" id="familyNote"></p>
+      <ul class="entry-people" id="familyList"></ul>
+      <div class="bar align">
+        <button type="button" id="familyConfirm">ثبت ورود</button>
+        <button type="button" class="ghost" id="familyCancel">انصراف</button>
+      </div>
+      <output id="familyOutput" role="status" aria-live="polite"></output>
+    </dialog>
     <video id="preview" hidden muted playsinline></video>
     <output id="notice" role="status" aria-live="polite"></output>
     <h3>۷ ورود آخر</h3>

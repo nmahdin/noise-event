@@ -18,6 +18,6 @@ $root = $root ?? './';
     <canvas id="card" width="1000" height="1320" role="img" aria-label="کارت ورود"></canvas>
     <button id="save" type="button">ذخیرهٔ تصویر کارت</button>
     <small id="hint">کارت را ذخیره کن و موقع ورود، تصویر یا کدش را نشان بده.</small>
-    <p><a href="<?= $root ?>lookup/">بعداً با کد و شمارهٔ موبایل کارت‌ها را بگیر</a></p>
+    <p><a href="<?= $root ?>lookup/">بعداً با شمارهٔ موبایل کارت‌ها را بگیر</a></p>
   </div>
 </section>

@@ -323,6 +323,28 @@ try {
             $changed=true;
             $notice='کودک مهمان ثبت شد: '.$kFirst.' '.$kLast.' — کد '.$freeKid.'؛ '.$added;
         }
+        /* ورود انتخابی: سرپرست و هر همراه یا کودکی که در پذیرش «حاضر» علامت خورده است. */
+        if(is_array($d['enterCodes']??null)&&$d['enterCodes']){
+            if(count($d['enterCodes'])>60)respond([],400);
+            $codes=[];
+            foreach($d['enterCodes'] as $raw){
+                if(!is_string($raw))respond([],400);
+                $c=strtoupper(trim(digits($raw)));
+                if(!preg_match('/^[A-Z][0-9]{3}$/D',$c)&&!preg_match('/^[0-9]{3}$/D',$c))respond([],400);
+                $codes[$c]=$c;
+            }
+            $db->exec('BEGIN IMMEDIATE');
+            $marked=0;
+            foreach(array_values($codes) as $c){
+                $marked+=run('UPDATE invites SET entered=? WHERE code=? AND entered IS NULL',[$now,$c])->rowCount();
+                $marked+=run('UPDATE people SET entered=? WHERE code=? AND entered IS NULL',[$now,$c])->rowCount();
+            }
+            $db->exec('COMMIT');
+            $changed=$marked>0;
+            $notice=$marked>0
+                ?'ورود '.strtr((string)$marked,['0'=>'۰','1'=>'۱','2'=>'۲','3'=>'۳','4'=>'۴','5'=>'۵','6'=>'۶','7'=>'۷','8'=>'۸','9'=>'۹']).' نفر ثبت شد.'
+                :'این افراد قبلاً وارد شده بودند.';
+        }
         if(isset($d['code'])&&preg_match('/^[A-Z][0-9]{3}$/D',$d['code'])){
             $changed=run('UPDATE invites SET entered=? WHERE code=? AND entered IS NULL',[$now,$d['code']])->rowCount()===1
                 ||run('UPDATE people SET entered=? WHERE code=? AND child=0 AND entered IS NULL',[$now,$d['code']])->rowCount()===1;
@@ -376,16 +398,16 @@ try {
     }
     if($action==='cards'){
         $phone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($d['phone']??''))));
-        $code=strtoupper(trim(digits((string)($d['code']??''))));
-        if(!preg_match('/^09[0-9]{9}$/D',$phone)||!preg_match('/^[A-Z][0-9]{3}$/D',$code))respond([],400);
+        if(!preg_match('/^09[0-9]{9}$/D',$phone))respond([],400);
         $target=hash('sha256','cards-phone'.$phone.intdiv($now,300));
         foreach([$bucket,$target] as $limit){
             run('INSERT INTO limits VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1',[$limit,$now+300]);
             if(run('SELECT hits FROM limits WHERE bucket=?',[$limit])->fetchColumn()>6)respond([],429);
         }
-        $r=run('SELECT id,first_name,last_name FROM invites WHERE phone=? AND code=?',[$phone,$code])->fetch();
+        /* بازیابی کارت‌ها فقط با شمارهٔ موبایل ثبت‌نام؛ کد لازم نیست. */
+        $r=run('SELECT id,first_name,last_name,code FROM invites WHERE phone=? AND code NOT LIKE \'-%\' ORDER BY id DESC',[$phone])->fetch();
         if(!$r)respond([],403);
-        ticket($r['id'],$r['first_name'].' '.$r['last_name'],$code,true);
+        ticket($r['id'],$r['first_name'].' '.$r['last_name'],$r['code'],true);
     }
     foreach(['first','last','phone','token'] as $key)if(!is_string($d[$key]??null))respond([],400);
     $first=trim($d['first']);$last=trim($d['last']);

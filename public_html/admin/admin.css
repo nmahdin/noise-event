@@ -164,3 +164,12 @@ table.data tr.kid-row td{background:rgba(127,176,255,.06)}
 table.data.compact th,table.data.compact td{padding:7px 10px;font-size:.95rem}
 .guest-inviter{display:grid;gap:6px;flex:1 1 220px;min-width:0}
 .guest-inviter>span{font-size:.9rem;color:var(--soft)}
+/* پنجرهٔ ثبت ورود خانواده */
+dialog:has(.entry-people){width:min(94vw,560px)}
+.entry-people{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.entry-person{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border:1px solid var(--line);padding:10px 12px;min-height:56px}
+.entry-person b{display:block;font-weight:600}
+.entry-person small{display:block;color:var(--soft);font-size:.82rem;margin-top:2px}
+.entry-person .switch{border:0;padding:0}
+.entry-person .switch label{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}

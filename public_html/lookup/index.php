@@ -9,22 +9,19 @@ require __DIR__ . '/../inc/top.php';
   <div class="narrow">
 
     <h1>کارت‌های من</h1>
-    <p class="lead">اگر قبلاً ثبت‌نام کرده‌ای، با کد پذیرش و همان شمارهٔ موبایل، کارت‌ها را دوباره بگیر.</p>
+    <p class="lead">اگر قبلاً ثبت‌نام کرده‌ای، فقط شمارهٔ موبایلی که با آن ثبت‌نام کردی را بزن تا کارت‌ها دوباره بیایند.</p>
 
     <form class="panel stacked" id="retrieve">
-      <label class="field"><span>کد پذیرش (ثبت‌کننده یا سرپرست)</span>
-        <input name="code" maxlength="4" placeholder="A123" required autocapitalize="characters" autocomplete="off">
-        <small>کد پذیرش یک حرف و سه رقم است. کد سه‌رقمی مخصوص کودک است و اینجا کار نمی‌کند؛ کد سرپرست را وارد کن.</small>
-      </label>
       <label class="field"><span>شمارهٔ موبایل ثبت‌نام</span>
         <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxxx" required>
+        <small>همان شماره‌ای که هنگام ثبت‌نام وارد شد. کد پذیرش لازم نیست؛ کارت سرپرست و همراه‌ها و کودکان با هم نمایش داده می‌شوند.</small>
       </label>
       <button class="btn primary" type="submit">نمایش کارت‌ها</button>
       <output role="status" aria-live="polite" id="lookupStatus"></output>
     </form>
 
     <div class="notice">
-      اگر شماره یا کد را پیدا نمی‌کنی، با برگزارکننده تماس بگیر. برای ثبت‌نام تازه به
+      اگر شماره را پیدا نمی‌کنی، با برگزارکننده تماس بگیر. برای ثبت‌نام تازه به
       <a href="<?= $root ?>register/">پذیرش</a> برو.
     </div>
   </div>
