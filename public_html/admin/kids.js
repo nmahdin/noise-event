@@ -73,7 +73,20 @@
       const tr = body.insertRow();
       const cell = (content) => tr.insertCell().append(content);
 
-      cell(person.name);
+      const gender = A.genderLabel(person, true);
+      if (gender) {
+        const name = document.createElement('span');
+        name.textContent = person.name;
+        const chip = document.createElement('span');
+        chip.className = 'chip gen';
+        chip.textContent = gender;
+        const box = document.createElement('span');
+        box.className = 'name-cell';
+        box.append(name, chip);
+        cell(box);
+      } else {
+        cell(person.name);
+      }
       const code = document.createElement('code');
       code.textContent = person.code;
       cell(code);
@@ -218,10 +231,10 @@
     button.disabled = false;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('غرفه کودک', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
-    sheet.addRow(['کودک', 'کد', 'ورود به برنامه', 'وضعیت غرفه', 'سرپرست', 'موبایل', 'تاریخ ثبت', 'ساعت ورود به برنامه', 'ساعت ورود به غرفه', 'ساعت تحویل از غرفه', 'دعوت‌کننده']);
+    sheet.addRow(['کودک', 'کد', 'جنسیت', 'ورود به برنامه', 'وضعیت غرفه', 'سرپرست', 'موبایل', 'تاریخ ثبت', 'ساعت ورود به برنامه', 'ساعت ورود به غرفه', 'ساعت تحویل از غرفه', 'دعوت‌کننده']);
     visible.forEach(({ person, row }) => {
       sheet.addRow([
-        person.name, person.code, A.eventState(person), A.place(person), A.fullname(row), row.phone,
+        person.name, person.code, A.genderLabel(person, true), A.eventState(person), A.place(person), A.fullname(row), row.phone,
         A.day(row.created),
         person.entered ? A.clock(person.entered) : '',
         person.booth ? A.clock(person.booth) : '',

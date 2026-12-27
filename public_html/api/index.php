@@ -61,6 +61,12 @@ try {
     if(!in_array('booth',array_column(run('PRAGMA table_info(people)')->fetchAll(),'name'),true)){
         $db->exec('ALTER TABLE people ADD COLUMN booth INTEGER');
     }
+    if(!in_array('gender',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true)){
+        $db->exec('ALTER TABLE invites ADD COLUMN gender TEXT');
+    }
+    if(!in_array('gender',array_column(run('PRAGMA table_info(people)')->fetchAll(),'name'),true)){
+        $db->exec('ALTER TABLE people ADD COLUMN gender TEXT');
+    }
     if(setting('kids_booth')===''){
         // دادهٔ قدیمی: ورود کودک همان ورود به غرفه بود.
         $db->exec('UPDATE people SET booth=entered WHERE child=1 AND entered IS NOT NULL AND booth IS NULL');
@@ -405,7 +411,7 @@ try {
             if($changed)run('INSERT INTO moves(code,stamp,direction) VALUES(?,?,?)',[$child,$now,$d['move']]);
             $db->exec('COMMIT');
         }
-        $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref,inviter FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
+        $rows=run("SELECT i.id,phone,created,CASE WHEN contacted=3 THEN 4 WHEN contacted=1 THEN 0 ELSE contacted END contacted,first_name,last_name,code,entered,coalesce(kind,'فردی') kind,ref,inviter,gender FROM invites i LEFT JOIN parties g ON i.id=g.owner ORDER BY i.id DESC")->fetchAll();
         foreach($rows as &$row){
             // کد و شمارهٔ داخلیِ مهمان بدون کد نمایش داده نمی‌شود.
             $row['guest']=is_string($row['code'])&&str_starts_with($row['code'],'-');
@@ -429,9 +435,10 @@ try {
         respond(['rows'=>$rows,'members'=>run('SELECT * FROM people')->fetchAll(),'hosts'=>run('SELECT * FROM hosts ORDER BY ref')->fetchAll(),'moves'=>run('SELECT * FROM moves ORDER BY id DESC LIMIT 300')->fetchAll(),'settings'=>['mode'=>rsvpMode(),'full'=>setting('full')==='1','ended'=>setting('ended')==='1'],'survey'=>['open'=>setting('survey')==='1','questions'=>$surveyQuestions,'answers'=>$surveyAnswers],'changed'=>$changed,'notice'=>$notice]);
     }
     function ticket($id,$name,$code,$existing){
-        $members=run('SELECT code,name,child FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();
+        $members=run('SELECT code,name,child,gender FROM people WHERE owner=? ORDER BY rowid',[$id])->fetchAll();
+        $guardian=run('SELECT gender FROM invites WHERE id=?',[$id])->fetchColumn();
         $lines=['خیابان کلاهدوز، خیابان دیباجی جنوبی','روبه‌روی پارک ارغوان، حسینیه ابن‌رضا'];
-        respond(compact('name','code','members','existing','lines')+['address'=>implode('، ',$lines),'map'=>'https://nshn.ir/sbvQJ1PxRcxE']);
+        respond(compact('name','code','members','existing','lines')+['gender'=>$guardian,'address'=>implode('، ',$lines),'map'=>'https://nshn.ir/sbvQJ1PxRcxE']);
     }
     if($action==='cards'){
         $phone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($d['phone']??''))));
@@ -459,17 +466,47 @@ try {
     $receipt=hash('sha256',$d['token']);
 
     $kind=$d['kind']??'فردی';
-    $count=$d["count"]??(is_array($d["guests"]??[])?count($d["guests"]??[]):0);
-    if(!is_int($count)||$count<0||$count>49)respond([],400);
+    /* جنسیت سرپرست: f = خانم، m = آقا */
+    $gender=in_array($d['gender']??'',['f','m'],true)?$d['gender']:'';
+    if($gender==='')respond([],400);
+    /* همراهان جدا: {f: خانم‌ها, m: آقاها}؛ count فقط برای سازگاری با نسخهٔ قبلی است. */
+    $guests=$d['guests']??null;
+    $girls=$boys=0;
+    if(is_array($guests)){
+        $girls=$guests['f']??0;$boys=$guests['m']??0;
+        if(!is_int($girls)||!is_int($boys)||$girls<0||$boys<0||$girls+$boys>49)respond([],400);
+    }else{
+        $count=$d['count']??0;
+        if(!is_int($count)||$count<0||$count>49)respond([],400);
+        $girls=$count;
+    }
+    $count=$girls+$boys;
     /* نام همراه‌ها با نام و نام خانوادگی سرپرست ذخیره می‌شود: «همراه ۱ سارا احمدی». */
     $adults=[];
-    for($i=1;$i<=$count;$i++)$adults[]='همراه '.strtr((string)$i,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']).' '.$first.' '.$last;
-    $kids=$d['kids']??[];
-    if(!is_array($adults)||!is_array($kids)||!in_array($kind,['فردی','خانوادگی و گروهی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
-    foreach($kids as $n){
-        if(!is_string($n))respond([],400);
-        $n=trim($n);
-        if($n===''||preg_match_all('/./us',$n)>64)respond([],400);
+    $order=[['f',$girls],['m',$boys]];
+    $index=0;
+    foreach($order as [$g,$n]){
+        for($i=0;$i<$n;$i++){
+            $index++;
+            $adults[]=['name'=>'همراه '.strtr((string)$index,['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹']).' '.$first.' '.$last,'gender'=>$g];
+        }
+    }
+    /* کودکان: [{name, gender}] با تفکیک دختر و پسر */
+    $kidsInput=$d['kids']??[];
+    if(!is_array($kidsInput))respond([],400);
+    $kids=[];
+    foreach($kidsInput as $k){
+        if(is_string($k))$kids[]=['name'=>$k,'gender'=>$gender];
+        elseif(is_array($k)){
+            $n=trim((string)($k['name']??''));
+            $g=in_array($k['gender']??'',['f','m'],true)?$k['gender']:'';
+            if($g==='')respond([],400);
+            $kids[]=['name'=>$n,'gender'=>$g];
+        }else respond([],400);
+    }
+    if(!in_array($kind,['فردی','خانوادگی و گروهی','خانوادگی','گروهی'],true)||count($adults)>49||count($kids)>20||($kind==='فردی'&&($adults||$kids)))respond([],400);
+    foreach($kids as $kid){
+        if($kid['name']===''||preg_match_all('/./us',$kid['name'])>64)respond([],400);
     }
     $ref=$d['ref']??'';
     if(!is_string($ref)||!preg_match('/^[A-Z]$/D',$ref))$ref='';
@@ -490,11 +527,13 @@ try {
         if($mode!=='open'){$db->exec('ROLLBACK');respond(['error'=>$mode],423);}
         if($ref&&!run('SELECT ref FROM hosts WHERE ref=?',[$ref])->fetch()){$db->exec('ROLLBACK');respond([],422);}
         $code=nextCode(false);
-        run('INSERT INTO invites(phone,first_name,last_name,code,created,receipt) VALUES(?,?,?,?,?,?)',[$phone,$first,$last,$code,$now,$receipt]);
+        run('INSERT INTO invites(phone,first_name,last_name,code,created,receipt,gender) VALUES(?,?,?,?,?,?,?)',[$phone,$first,$last,$code,$now,$receipt,$gender]);
         $id=(int)$db->lastInsertId();
         run('INSERT INTO parties VALUES(?,?,?,?)',[$id,$kind,$ref,'']);
-        foreach([$adults,$kids] as $idx=>$names)foreach($names as $n)
-            run('INSERT INTO people(code,owner,name,child) VALUES(?,?,?,?)',[nextCode((bool)$idx),$id,$n,$idx]);
+        foreach($adults as $person)
+            run('INSERT INTO people(code,owner,name,child,gender) VALUES(?,?,?,?,?)',[nextCode(false),$id,$person['name'],0,$person['gender']]);
+        foreach($kids as $kid)
+            run('INSERT INTO people(code,owner,name,child,gender) VALUES(?,?,?,?,?)',[nextCode(true),$id,$kid['name'],1,$kid['gender']]);
     }else{
         if(!hash_equals($r['receipt'],$receipt)||$r['first_name']!==$first||$r['last_name']!==$last){$db->exec('ROLLBACK');respond([],409);}
         $id=$r['id'];$code=$r['code'];

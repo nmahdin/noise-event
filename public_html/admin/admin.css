@@ -154,6 +154,7 @@ footer.site .org{justify-self:center;text-align:center;width:100%}
 .chip{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);font-size:.85rem;white-space:nowrap}
 .chip.ok{border-color:var(--g);color:var(--g)}
 .chip.kid{border-color:#7fb0ff;color:#7fb0ff;font-size:.78rem;padding:1px 6px}
+.chip.gen{border-color:#c9a0ff;color:#c9a0ff;font-size:.78rem;padding:1px 6px}
 .name-cell{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 table.data tr.kid-row td{background:rgba(127,176,255,.06)}
 
@@ -180,6 +181,7 @@ dialog:has(.entry-people){width:min(94vw,560px)}
 .entry-search input{min-height:48px}
 .find-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .find-row{display:grid;gap:6px;border:1px solid var(--line);background:var(--panel2);padding:10px 12px}
+.find-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .find-name{display:block;font-weight:600;font-size:1.02rem}
 .find-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .find-row small{color:var(--soft);font-size:.84rem}

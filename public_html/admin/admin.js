@@ -120,6 +120,10 @@
   /* غرفه: حضور در غرفه از ورود به برنامه جداست. */
   const place = (person) => !person.booth ? 'به غرفه نیامده' : person.departed ? 'تحویل از غرفه' : 'داخل غرفه';
   const eventState = (person) => person.entered ? 'وارد برنامه' : 'وارد برنامه نشده';
+  /* خانم/آقا برای بزرگ‌سال‌ها، دختر/پسر برای کودکان */
+  const genderLabel = (person, kid) => person && person.gender === 'f'
+    ? (kid ? 'دختر' : 'خانم')
+    : person && person.gender === 'm' ? (kid ? 'پسر' : 'آقا') : '';
   const hostLabel = (row, hosts) => {
     const host = hosts.find((h) => h.ref === row.ref) || {};
     return host.label || (row.ref === 'Z' ? 'دعوت عمومی' : '');
@@ -265,7 +269,7 @@
 
   global.ADMIN = {
     q, all, fa, base, url, reason, manage, bindGate, clearPassword,
-    states, clock, day, clean, latin, loadExcel, fullname, kidsOf, companionsOf, place, eventState, who, stateClass, modeText,
+    states, clock, day, clean, latin, loadExcel, fullname, kidsOf, companionsOf, place, eventState, genderLabel, who, stateClass, modeText,
     tones, tone, toneOption, hostLabel,
     button, contact, fillSelect, initScan
   };

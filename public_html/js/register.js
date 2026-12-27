@@ -3,8 +3,10 @@
   'use strict';
   const { q, send, reason, normalizePhone, receipt, ref, showTicket, fa } = NOISE;
   const form = q('#join');
-  const count = q('#count');
-  const kidsCount = q('#kidsCount');
+  const women = q('#women');
+  const men = q('#men');
+  const girls = q('#girls');
+  const boys = q('#boys');
   const names = q('#names');
   const total = q('#total');
   const breakdown = q('#breakdown');
@@ -25,39 +27,78 @@
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 
-  function nameInputs(n) {
-    while (names.children.length > n) names.lastElementChild.remove();
-    while (names.children.length < n) {
-      const index = names.children.length + 1;
+  /* هر کودک جدا: دخترها و پسرها با نام خودشان */
+  function kidGroups() {
+    return [
+      { gender: 'f', label: 'دختر', count: clamp(girls.value, 0, 20) },
+      { gender: 'm', label: 'پسر', count: clamp(boys.value, 0, 20) }
+    ];
+  }
+
+  function nameInputs() {
+    const groups = kidGroups();
+    const wanted = [];
+    groups.forEach((group) => {
+      for (let i = 1; i <= group.count; i += 1) {
+        wanted.push({ gender: group.gender, label: group.label + ' ' + fa(i) });
+      }
+    });
+    while (names.children.length > wanted.length) names.lastElementChild.remove();
+    wanted.forEach((item, index) => {
+      if (names.children[index]) {
+        const label = names.children[index];
+        label.querySelector('span').textContent = 'نام و نام خانوادگی ' + item.label;
+        label.querySelector('input').dataset.gender = item.gender;
+        return;
+      }
       const label = document.createElement('label');
       label.className = 'field';
       const caption = document.createElement('span');
-      caption.textContent = 'نام و نام خانوادگی کودک ' + fa(index);
+      caption.textContent = 'نام و نام خانوادگی ' + item.label;
       const input = document.createElement('input');
       input.type = 'text';
       input.required = true;
       input.maxLength = 65;
-      input.dataset.kid = String(index);
+      input.dataset.kid = String(index + 1);
+      input.dataset.gender = item.gender;
       label.append(caption, input);
       names.append(label);
-    }
+    });
+  }
+
+  function companionsTotal() {
+    return clamp(women.value, 0, 49) + clamp(men.value, 0, 49);
+  }
+
+  function kidsTotal() {
+    return kidGroups().reduce((sum, group) => sum + group.count, 0);
   }
 
   function sync() {
-    const companions = clamp(count.value, 0, 49);
-    const kids = clamp(kidsCount.value, 0, 20);
-    nameInputs(kids);
+    const companions = companionsTotal();
+    const kids = kidsTotal();
+    nameInputs();
     agreeWrap.hidden = kids === 0;
     agree.required = kids > 0;
     if (!kids) agree.checked = false;
     total.textContent = 'تعداد کل: ' + fa(1 + companions + kids) + ' نفر';
+    /* تفکیک جنسیتی در خلاصه: «۲ همراه (۱ خانم و ۱ آقا)» */
+    const split = (f, m, word, fLabel, mLabel) => {
+      const bits = [];
+      if (f) bits.push(fa(f) + ' ' + fLabel);
+      if (m) bits.push(fa(m) + ' ' + mLabel);
+      return fa(f + m) + ' ' + word + (f && m ? ' (' + bits.join(' و ') + ')' : '');
+    };
+    const womenCount = clamp(women.value, 0, 49);
+    const menCount = clamp(men.value, 0, 49);
+    const girlsCount = clamp(girls.value, 0, 20);
+    const boysCount = clamp(boys.value, 0, 20);
     const parts = [];
-    if (companions) parts.push(fa(companions) + ' همراه');
-    if (kids) parts.push(fa(kids) + ' کودک');
+    if (companions) parts.push(split(womenCount, menCount, 'همراه', 'خانم', 'آقا'));
+    if (kids) parts.push(split(girlsCount, boysCount, 'کودک', 'دختر', 'پسر'));
     breakdown.textContent = parts.length ? 'شامل: ' + parts.join(' و ') : 'فقط خودت';
   }
-  count.addEventListener('input', sync);
-  kidsCount.addEventListener('input', sync);
+  [women, men, girls, boys].forEach((input) => input.addEventListener('input', sync));
   sync();
 
   form.addEventListener('submit', async (event) => {
@@ -74,21 +115,34 @@
       out.textContent = 'شماره را با ۰۹ و در ۱۱ رقم وارد کن.';
       return;
     }
-    const companions = clamp(count.value, 0, 49);
-    const kids = Array.from(names.querySelectorAll('input'), (i) => i.value.trim()).filter(Boolean);
-    if (Number(kidsCount.value) > 0 && !kids.length) {
-      out.textContent = 'نام حداقل یک کودک را وارد کن.';
+    const companions = companionsTotal();
+    if (companions > 49) {
+      out.textContent = 'جمع همراهان خانم و آقا بیشتر از ۴۹ نفر نمی‌شود.';
       return;
     }
-    const kind = kids.length ? 'خانوادگی و گروهی' : companions > 0 ? 'گروهی' : 'فردی';
+    if (kidsTotal() > 20) {
+      out.textContent = 'جمع کودکان دختر و پسر بیشتر از ۲۰ نفر نمی‌شود.';
+      return;
+    }
+    const gender = data.gender === 'm' ? 'm' : 'f';
+    const kidRows = Array.from(names.querySelectorAll('input'))
+      .map((input) => ({ name: input.value.trim(), gender: input.dataset.gender === 'm' ? 'm' : 'f' }))
+      .filter((kid) => kid.name);
+    if (kidsTotal() > 0 && kidRows.length !== kidsTotal()) {
+      out.textContent = 'نام همهٔ کودکان (دخترها و پسرها) را وارد کن.';
+      return;
+    }
+    const kind = kidRows.length ? 'خانوادگی و گروهی' : companions > 0 ? 'گروهی' : 'فردی';
     const payload = {
       first: String(data.first || '').trim(),
       last: String(data.last || '').trim(),
       phone,
       token: receipt(),
+      gender,
       kind,
       count: companions,
-      kids,
+      guests: { f: clamp(women.value, 0, 49), m: clamp(men.value, 0, 49) },
+      kids: kidRows,
       ref: ref()
     };
 

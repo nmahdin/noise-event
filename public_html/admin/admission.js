@@ -157,7 +157,7 @@
 
     visible = [];
     list.forEach((row) => {
-      visible.push({ person: { name: A.fullname(row), code: row.code, entered: row.entered }, row, main: true });
+      visible.push({ person: { name: A.fullname(row), code: row.code, entered: row.entered, gender: row.gender }, row, main: true });
       companionsOf(row).forEach((person) => visible.push({ person, row, main: false }));
       A.kidsOf(row).forEach((person) => visible.push({ person, row, main: false, kid: true }));
     });
@@ -173,15 +173,25 @@
       if (kid) tr.className = 'kid-row';
       const cell = (content) => tr.insertCell().append(content);
 
-      if (kid) {
+      const gender = A.genderLabel(person, !!kid);
+      if (kid || gender) {
         const name = document.createElement('span');
         name.textContent = person.name;
-        const chip = document.createElement('span');
-        chip.className = 'chip kid';
-        chip.textContent = 'کودک';
         const box = document.createElement('span');
         box.className = 'name-cell';
-        box.append(name, chip);
+        box.append(name);
+        if (kid) {
+          const chip = document.createElement('span');
+          chip.className = 'chip kid';
+          chip.textContent = 'کودک';
+          box.append(chip);
+        }
+        if (gender) {
+          const chip = document.createElement('span');
+          chip.className = 'chip gen';
+          chip.textContent = gender;
+          box.append(chip);
+        }
         cell(box);
       } else {
         cell(person.name);
@@ -278,10 +288,13 @@
     button.disabled = false;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet('پذیرش', { views: [{ rightToLeft: true, state: 'frozen', ySplit: 1 }] });
-    sheet.addRow(['نام', 'کد', 'نقش', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'وضعیت پیگیری', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
+    sheet.addRow(['نام', 'کد', 'نقش', 'جنسیت', 'ثبت‌کننده', 'موبایل', 'نوع ثبت‌نام', 'تاریخ ثبت', 'وضعیت', 'دعوت‌کننده', 'تعداد کودک', 'ساعت ورود']);
     visible.forEach(({ person, row, main }) => {
       sheet.addRow([
-        person.name, main && row.guest ? 'بدون کد' : person.code, main ? 'ثبت‌کننده' : (person.child ? 'کودک' : 'همراه'), A.fullname(row), row.phone,
+        person.name, main && row.guest ? 'بدون کد' : person.code,
+        main ? 'ثبت‌کننده' : (person.child ? 'کودک' : 'همراه'),
+        A.genderLabel(person, !!person.child),
+        A.fullname(row), row.phone,
         row.kind, A.day(row.created), A.states[row.contacted],
         A.who(row, hosts), A.kidsOf(row).length, person.entered ? A.clock(person.entered) : ''
       ]);

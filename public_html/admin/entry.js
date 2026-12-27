@@ -162,9 +162,11 @@
       return li;
     };
 
-    list.append(item(A.fullname(row), 'سرپرست — ' + row.code, { entered: row.entered }, true));
+    const guardianGender = A.genderLabel(row, false);
+    list.append(item(A.fullname(row), 'سرپرست' + (guardianGender ? ' ' + guardianGender : '') + ' — ' + row.code, { entered: row.entered }, true));
     row.people.forEach((person) => {
-      list.append(item(person.name, roleOf(row, person) + ' — ' + person.code, person, false));
+      const role = person.child ? A.genderLabel(person, true) : 'همراه ' + A.genderLabel(person, false);
+      list.append(item(person.name, (role.trim() || roleOf(row, person)) + ' — ' + person.code, person, false));
     });
 
     function summarize() {
@@ -351,9 +353,9 @@
       const person = hit.person;
       const name = person ? person.name : A.fullname(hit.row);
       const code = person ? person.code : hit.row.code;
-      const head = A.fullname(hit.row);
+      const guardianName = A.fullname(hit.row);
       const role = person
-        ? (person.child ? 'کودکِ ' : 'همراهِ ') + head
+        ? (person.child ? 'کودکِ ' : 'همراهِ ') + guardianName
         : (hit.row.people.length ? 'سرپرست خانواده' : hit.row.kind);
       const entered = person ? person.entered : hit.row.entered;
 
@@ -364,6 +366,18 @@
       const title = document.createElement('b');
       title.className = 'find-name';
       title.textContent = name;
+
+      /* خط اول: نام، surname، و برچسب جنسیت */
+      const top = document.createElement('div');
+      top.className = 'find-head';
+      top.append(title);
+      const gender = A.genderLabel(person || hit.row, !!(person && person.child));
+      if (gender) {
+        const gen = document.createElement('span');
+        gen.className = 'chip gen';
+        gen.textContent = gender;
+        top.append(gen);
+      }
 
       const line = document.createElement('div');
       line.className = 'find-line';
@@ -387,7 +401,7 @@
       actions.className = 'find-actions';
       actions.append(chip, button);
       line.append(meta, actions);
-      item.append(title, line);
+      item.append(top, line);
       findList.append(item);
     });
     if (out) {

@@ -21,6 +21,10 @@ require __DIR__ . '/../inc/top.php';
             <input type="text" name="last" autocomplete="family-name" required maxlength="65">
           </label>
         </div>
+        <div class="choices" role="radiogroup" aria-label="خانم یا آقا">
+          <label class="choice"><input type="radio" name="gender" value="f" required><span>خانم</span></label>
+          <label class="choice"><input type="radio" name="gender" value="m" required><span>آقا</span></label>
+        </div>
         <label class="field"><span>شمارهٔ موبایل</span>
           <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxxx" required maxlength="20">
           <small>یک شماره برای کل ثبت‌نام کافی است؛ کارت‌ها بعد از ثبت روی همین شماره قابل بازیابی‌اند.</small>
@@ -29,19 +33,29 @@ require __DIR__ . '/../inc/top.php';
 
       <fieldset>
         <legend>همراهان</legend>
-        <label class="field"><span>چند نفر همراه داری؟ (بدون خودت و کودکان)</span>
-          <input type="number" name="count" id="count" min="0" max="49" inputmode="numeric" value="0" required>
-        </label>
-        <small>هر همراه یک کارت و کد جدا می‌گیرد.</small>
+        <div class="grid2">
+          <label class="field"><span>همراهان خانم</span>
+            <input type="number" name="women" id="women" min="0" max="49" inputmode="numeric" value="0" required>
+          </label>
+          <label class="field"><span>همراهان آقا</span>
+            <input type="number" name="men" id="men" min="0" max="49" inputmode="numeric" value="0" required>
+          </label>
+        </div>
+        <small>بدون خودت و کودکان. هر همراه یک کارت و کد جدا می‌گیرد.</small>
       </fieldset>
 
       <fieldset>
-        <legend>کودکان ۴ سال به بالا</legend>
-        <label class="field"><span>چند کودک ثبت می‌کنی؟</span>
-          <input type="number" name="kids" id="kidsCount" min="0" max="20" inputmode="numeric" value="0">
-        </label>
+        <legend>کودکان ۴ تا ۱۰ سال</legend>
+        <div class="grid2">
+          <label class="field"><span>دخترها</span>
+            <input type="number" name="girls" id="girls" min="0" max="20" inputmode="numeric" value="0">
+          </label>
+          <label class="field"><span>پسرها</span>
+            <input type="number" name="boys" id="boys" min="0" max="20" inputmode="numeric" value="0">
+          </label>
+        </div>
         <div id="names"></div>
-        <small>کد کودک سه‌رقمی است و فقط در غرفه کودک برای ورود و تحویل به کار می‌رود. کودک زیر ۴ سال را ثبت نکن؛ همراه خودت بماند.</small>
+        <small>کد کودک سه‌رقمی است و فقط در غرفه کودک برای ورود و تحویل به کار می‌رود. کودک زیر ۴ سال یا بالای ۱۰ سال را ثبت نکن؛ همراه خودت بماند.</small>
       </fieldset>
 
       <label class="check" id="agreeWrap" hidden>
