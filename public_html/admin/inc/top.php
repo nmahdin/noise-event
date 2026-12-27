@@ -37,7 +37,7 @@ $adminUrls = [
 <nav class="top" aria-label="سربرگ">
   <a class="brand" href="<?= $root ?>"><img src="<?= $asset('n.svg') ?>" alt="نویز — صفحهٔ اول"></a>
   <p class="slogan">یک انتخاب متفاوت در نیمه‌شعبان</p>
-  <a class="mark" href="https://momtad.morvarid-daron.ir/" target="_blank" rel="noopener" aria-label="سایت گروه ممتد">
+  <a class="mark" href="http://momtadgroup.ir/" target="_blank" rel="noopener" aria-label="سایت گروه ممتد">
     <img src="<?= $asset('m.svg') ?>" alt="ممتد">
   </a>
 </nav>
