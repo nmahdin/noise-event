@@ -159,8 +159,13 @@
     const first = form.elements.kfirst.value.trim();
     const last = form.elements.klast.value.trim();
     const phone = form.elements.kphone.value.trim();
+    const gender = form.elements.kgender.value;
     if (!first || !last) {
       out.textContent = 'نام و نام خانوادگی کودک را بنویس.';
+      return;
+    }
+    if (gender !== 'f' && gender !== 'm') {
+      out.textContent = 'مشخص کن کودک دختر است یا پسر.';
       return;
     }
     if (!/^0?9[0-9]{9}$/.test(A.latin(phone).replace(/[^0-9]/g, ''))) {
@@ -169,7 +174,7 @@
     }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
-    const res = await attempt({ guestKid: { first, last, phone } });
+    const res = await attempt({ guestKid: { first, last, phone, gender } });
     button.disabled = false;
     if (!res) { out.textContent = 'ثبت کودک انجام نشد؛ پیام بالا را ببین.'; return; }
     form.reset();

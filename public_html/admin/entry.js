@@ -261,13 +261,18 @@
     const out = A.q('#guestNotice');
     const first = form.elements.gfirst.value.trim();
     const last = form.elements.glast.value.trim();
+    const gender = form.elements.ggender.value;
     if (!first || !last) {
       out.textContent = 'نام و نام خانوادگی مهمان را بنویس.';
       return;
     }
+    if (gender !== 'f' && gender !== 'm') {
+      out.textContent = 'مشخص کن مهمان خانم است یا آقا.';
+      return;
+    }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
-    const res = await attempt({ guest: { first, last, ref: A.q('#ginviter').value } });
+    const res = await attempt({ guest: { first, last, gender, ref: A.q('#ginviter').value } });
     button.disabled = false;
     if (!res) { out.textContent = 'ثبت مهمان انجام نشد؛ پیام بالا را ببین.'; return; }
     form.reset();

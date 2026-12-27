@@ -32,6 +32,21 @@ function rsvpMode():string {
     if(setting('full')==='1')return 'full';
     return 'open';
 }
+/* کدهای خطای SQLite به پیام قابل‌فهم تبدیل می‌شوند تا پیام «دیتابیس» مبهم نماند. */
+function dbReason(Throwable $e): string {
+    if(!$e instanceof PDOException||!isset($e->errorInfo[1]))return 'internal';
+    $map=[5=>'busy',6=>'busy',8=>'readonly',10=>'io',11=>'corrupt',13=>'full',14=>'cantopen',26=>'corrupt'];
+    return $map[(int)$e->errorInfo[1]]??'database';
+}
+/* پیام واقعی خطا فقط در پوشهٔ خصوصی نوشته می‌شود، نه در پاسخ عمومی. */
+function dbLog(Throwable $e,string $code): void {
+    global $dir;
+    $line=date('c').' '.$code.' '.preg_replace('/\R+/',' ',$e->getMessage()).' @ '.($_GET['action']??'').PHP_EOL;
+    if(!is_string($dir??null)||!is_dir($dir)||!is_writable($dir)){error_log(trim($line));return;}
+    $file=$dir.'/db-error.log';
+    if(@filesize($file)>262144)@rename($file,$file.'.1');
+    @file_put_contents($file,$line,FILE_APPEND|LOCK_EX);
+}
 function digits(string $n):string {
     return strtr($n,array_combine(preg_split('//u','۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩',-1,PREG_SPLIT_NO_EMPTY),str_split('01234567890123456789')));
 }
@@ -50,8 +65,11 @@ try {
     $db=new PDO('sqlite:'.$dir.'/noise.sqlite',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_STRINGIFY_FETCHES=>false]);
     $db->exec('PRAGMA busy_timeout=5000');
     // WAL یعنی خواندن و نوشتن هم‌زمان، بدون قفل‌شدن صفحه‌ها هنگام ازدحام پذیرش.
-    $db->exec('PRAGMA journal_mode=WAL');
-    $db->exec('PRAGMA synchronous=NORMAL');
+    // اگر هاست WAL را نپذیرد (دیسک شبکه‌ای یا فایل فقط‌خواندنی) سایت از کار نمی‌افتد و با journal پیش‌فرض کار می‌کند.
+    try {
+        $db->exec('PRAGMA journal_mode=WAL');
+        $db->exec('PRAGMA synchronous=NORMAL');
+    } catch (Throwable $e) { dbLog($e,'wal'); }
     $db->exec('PRAGMA temp_store=MEMORY');
     $db->exec('CREATE TABLE IF NOT EXISTS invites(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE,first_name TEXT NOT NULL,last_name TEXT NOT NULL,created INTEGER NOT NULL,code TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL,contacted INTEGER NOT NULL DEFAULT 0,entered INTEGER,inviter TEXT)');
     // دیتابیس‌های قبلی ستون دعوت‌کننده را ندارند؛ یک‌بار اضافه می‌شود.
@@ -101,7 +119,7 @@ try {
     CREATE INDEX IF NOT EXISTS moves_code ON moves(code);
     CREATE INDEX IF NOT EXISTS invites_created ON invites(created);
     CREATE INDEX IF NOT EXISTS survey_values_question ON survey_values(question)");
-    if($action==='check')respond(['ok'=>true]);
+    if($action==='check')respond(['ok'=>true,'journal'=>(string)run('PRAGMA journal_mode')->fetchColumn()]);
     // سؤال‌های پیش‌فرض فقط یک‌بار ساخته می‌شوند؛ بعد از آن مدیر آزاد است هر سؤالی بسازد.
     if(setting('survey_seeded')===''){
         if((int)run('SELECT COUNT(*) FROM survey_questions')->fetchColumn()===0){
@@ -318,10 +336,13 @@ try {
                 if($gRef!=='Z'&&!run('SELECT ref FROM hosts WHERE ref=?',[$gRef])->fetch())respond(['error'=>'host'],422);
             }
             if($gInviter!==''&&preg_match_all('/./us',$gInviter)>64)respond([],400);
+            /* جنسیت مهمان همان‌جا در پذیرش ثبت می‌شود: f = خانم، m = آقا */
+            $gGender=in_array($guest['gender']??'',['f','m'],true)?$guest['gender']:'';
+            if($gGender==='')respond([],400);
             $token=strtoupper(bin2hex(random_bytes(4)));
             $db->exec('BEGIN IMMEDIATE');
-            run('INSERT INTO invites(phone,first_name,last_name,created,code,receipt,contacted,entered,inviter) VALUES(?,?,?,?,?,?,?,?,?)',
-                ['guest-'.$token,$gFirst,$gLast,$now,'-'.$token,hash('sha256',$token),2,$now,$gInviter!==''?$gInviter:null]);
+            run('INSERT INTO invites(phone,first_name,last_name,created,code,receipt,contacted,entered,inviter,gender) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                ['guest-'.$token,$gFirst,$gLast,$now,'-'.$token,hash('sha256',$token),2,$now,$gInviter!==''?$gInviter:null,$gGender]);
             $guestId=(int)$db->lastInsertId();
             run('INSERT INTO parties VALUES(?,?,?,?)',[$guestId,'مهمان',$gRef,'']);
             $db->exec('COMMIT');
@@ -338,6 +359,9 @@ try {
             }
             $kPhone=preg_replace('/^(?:[+]98|0098)/','0',str_replace([' ','-'],'',digits((string)($kid['phone']??''))));
             if(!preg_match('/^09[0-9]{9}$/D',$kPhone))respond(['error'=>'phone'],422);
+            /* جنسیت کودک مهمان: f = دختر، m = پسر */
+            $kGender=in_array($kid['gender']??'',['f','m'],true)?$kid['gender']:'';
+            if($kGender==='')respond([],400);
             $db->exec('BEGIN IMMEDIATE');
             // کد آزاد داخل تراکنش گرفته می‌شود تا دو غرفه هم‌زمان کد یکسان نگیرند.
             $freeKid=null;
@@ -358,7 +382,7 @@ try {
                 run('INSERT INTO parties VALUES(?,?,?,?)',[$ownerId,'مهمان کودک','','']);
                 $added='همراه کودک با همین شماره ثبت شد.';
             }
-            run('INSERT INTO people(code,owner,name,child) VALUES(?,?,?,1)',[$freeKid,$ownerId,$kFirst.' '.$kLast]);
+            run('INSERT INTO people(code,owner,name,child,gender) VALUES(?,?,?,1,?)',[$freeKid,$ownerId,$kFirst.' '.$kLast,$kGender]);
             $db->exec('COMMIT');
             $changed=true;
             $notice='کودک مهمان ثبت شد: '.$kFirst.' '.$kLast.' — کد '.$freeKid.'؛ '.$added;
@@ -540,5 +564,10 @@ try {
     }
     $db->exec('COMMIT');
     ticket($id,$first.' '.$last,$code,$existing);
-}catch(OverflowException $e){$db->exec('ROLLBACK');respond([],507);}
-catch(Throwable $e){respond(['error'=>'database'],500);}
+}catch(OverflowException $e){if(isset($db)&&$db->inTransaction())$db->rollBack();respond([],507);}
+catch(Throwable $e){
+    if(isset($db)&&$db instanceof PDO&&$db->inTransaction())$db->rollBack();
+    $code=dbReason($e);
+    dbLog($e,$code);
+    respond(['error'=>$code],500);
+}

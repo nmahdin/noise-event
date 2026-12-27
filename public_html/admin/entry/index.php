@@ -75,6 +75,13 @@ require __DIR__ . '/../inc/top.php';
       <label class="field"><span>نام خانوادگی</span>
         <input name="glast" required maxlength="64" placeholder="نام خانوادگی مهمان" autocomplete="off">
       </label>
+      <div class="field">
+        <span>جنسیت مهمان</span>
+        <div class="choices" role="radiogroup" aria-label="جنسیت مهمان">
+          <label class="choice"><input type="radio" name="ggender" value="f" required><span>خانم</span></label>
+          <label class="choice"><input type="radio" name="ggender" value="m" required><span>آقا</span></label>
+        </div>
+      </div>
       <label class="field"><span>دعوت‌کننده</span>
         <select id="ginviter" aria-label="دعوت‌کننده"></select>
       </label>
@@ -83,7 +90,7 @@ require __DIR__ . '/../inc/top.php';
         <button type="submit">ثبت مهمان</button>
       </div>
     </form>
-    <small>برای کسی که کارت و کد ندارد؛ فقط نام و نام خانوادگی لازم است. دعوت‌کننده را از فهرست انتخاب کن؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
+    <small>برای کسی که کارت و کد ندارد؛ نام و نام خانوادگی و خانم/آقا لازم است. دعوت‌کننده را از فهرست انتخاب کن؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
     <output id="guestNotice" role="status" aria-live="polite"></output>
   </div>
 </div>

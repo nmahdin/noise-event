@@ -50,6 +50,13 @@ require __DIR__ . '/../inc/top.php';
       <label class="field"><span>نام خانوادگی کودک</span>
         <input name="klast" required maxlength="64" placeholder="نام خانوادگی" autocomplete="off">
       </label>
+      <div class="field">
+        <span>جنسیت کودک</span>
+        <div class="choices" role="radiogroup" aria-label="جنسیت کودک">
+          <label class="choice"><input type="radio" name="kgender" value="f" required><span>دختر</span></label>
+          <label class="choice"><input type="radio" name="kgender" value="m" required><span>پسر</span></label>
+        </div>
+      </div>
       <label class="field"><span>شمارهٔ تماس همراه</span>
         <input name="kphone" required maxlength="14" inputmode="numeric" placeholder="09121234567" autocomplete="off">
       </label>
@@ -58,7 +65,7 @@ require __DIR__ . '/../inc/top.php';
         <button type="submit">ثبت کودک مهمان</button>
       </div>
     </form>
-    <small>برای کودکی که از قبل ثبت‌نام نشده است. نام و نام خانوادگی کودک و شمارهٔ تماس همراه را بنویس؛ کد سه‌رقمی خودکار ساخته می‌شود و بعد از ثبت می‌شود ورود/تحویلش را همین‌جا ثبت کرد. اگر همین شماره قبلاً پرونده داشته باشد، کودک به همان پرونده اضافه می‌شود.</small>
+    <small>برای کودکی که از قبل ثبت‌نام نشده است. نام و نام خانوادگی کودک، دختر یا پسر بودنش و شمارهٔ تماس همراه را بنویس؛ کد سه‌رقمی خودکار ساخته می‌شود و بعد از ثبت می‌شود ورود/تحویلش را همین‌جا ثبت کرد. اگر همین شماره قبلاً پرونده داشته باشد، کودک به همان پرونده اضافه می‌شود.</small>
     <output id="guestKidNotice" role="status" aria-live="polite"></output>
   </div>
 
