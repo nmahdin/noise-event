@@ -1,0 +1,222 @@
+@font-face{font-family:noise;src:url(../Regular.ttf)}
+@font-face{font-family:light;src:url(../Light.ttf)}
+/* فونت عادی و خوانا برای متن پنل؛ عنوان‌ها فونت نمایشی نویز را نگه می‌دارند. */
+@font-face{font-family:vazir;src:url(../Vazir-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:vazir;src:url(../Vazir-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
+:root{--bg:#171c23;--ink:#faf3e6;--g:#d8fa32;--panel:#202731;--panel2:#2c343e;--line:#6c7375;--soft:#c9c4b8;--bad:#ff9b9b;--warn:#ffcb95}
+*{box-sizing:border-box}
+body{margin:auto;width:min(96%,1440px);background:var(--bg);color:var(--ink);font:1.05rem/1.7 vazir,sans-serif;padding-bottom:24px}
+h1,h2,h3{font-family:noise;font-weight:400;margin:0}
+h1{font-size:1.85rem;margin-block:10px 4px}
+h2{font-size:1.3rem;color:var(--g);line-height:1.5}
+h3{font-size:1.02rem}
+p{margin:10px 0}
+b,strong{font-family:vazir;font-weight:700}
+small{display:block;font-size:.9rem;line-height:1.8;color:var(--soft)}
+a{color:var(--g)}
+code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+nav.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px 0;border-bottom:1px solid #676b68}
+nav.top .brand img{display:block;width:78px}
+nav.top .mark{display:block;width:70px}
+nav.top .mark img{display:block;width:100%}
+nav.top .slogan{margin:0;text-align:center;font:clamp(1rem,2vw,1.5rem)/1.5 noise}
+nav.panels{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #3b434c;font-size:.98rem}
+nav.panels a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}
+nav.panels a:hover{color:var(--g);border-color:var(--g)}
+nav.panels span{color:var(--g);border-bottom:2px solid var(--g)}
+main{padding:14px 0}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;margin-block:14px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-block:12px}
+/* همهٔ ورودی‌ها و دکمه‌های یک ردیف هم‌ارتفاع و تراز */
+.bar.align{align-items:flex-end}
+.bar.align>input,.bar.align>select,.bar.align>.picker,.bar.align>button,.bar.align>.btn{height:48px}
+.bar.align>.picker .picker-button{height:48px;padding-block:0;display:flex;align-items:center}
+.inline-field{display:grid;gap:4px}
+.inline-field>span{font-size:.9rem;color:var(--soft)}
+
+/* فرم چندستونه با لیبل بالای هر فیلد و دکمهٔ هم‌تراز */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end;margin-block:12px}
+.form-row .field>span{font-size:.9rem;color:var(--soft)}
+.form-row .field>input,.form-row .field>select,.form-row .field .picker{width:100%}
+.form-row .field-action>span{visibility:hidden}
+.form-row .field-action>button{width:100%;height:48px}
+.form-row .field>input,.form-row .field .picker-button{height:48px}
+.form-row .field .picker-button{padding-block:0;display:flex;align-items:center}
+/* انتخاب جنسیت در فرم‌های پذیرش و غرفه: دو دکمهٔ هم‌ارتفاع با ورودی‌ها */
+.choices{display:flex;gap:8px}
+label.choice{display:flex;align-items:center;justify-content:center;gap:8px;flex:1 1 0;min-width:0;height:48px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;padding-inline:10px;font-size:1rem}
+label.choice input{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0;border:1px solid var(--line);background:var(--panel2);position:relative;flex:none}
+label.choice input:checked{background:var(--g);border-color:var(--g)}
+label.choice input:checked::after{content:"";position:absolute;inset:4px;background:#171c23}
+label.choice:has(input:checked){border-color:var(--g)}
+
+/* باکس گزارش دعوت‌کننده‌ها */
+.report-panel{border-color:var(--g)}
+.report-panel h2{margin-block-end:6px}
+table.data td.num{font-variant-numeric:tabular-nums;text-align:center}
+table.data td.num.ok{color:var(--g)}
+table.data td.num.warn{color:#ffa94d}
+table.data .share-cell{min-width:150px}
+table.data .share-bar{display:block;height:10px;background:var(--panel2);border:1px solid var(--line);margin-block-end:4px}
+table.data .share-bar i{display:block;height:100%;background:var(--g)}
+table.data tfoot th,table.data tfoot td{border-top:2px solid var(--g);font-weight:700;color:var(--ink);text-align:start}
+table.data tfoot td{font-variant-numeric:tabular-nums}
+button,.btn{font:1rem/1.55 vazir,sans-serif;border:1px solid transparent;padding:11px 16px;background:var(--g);color:#171c23;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;border-radius:0}
+button:hover,.btn:hover{background:#fff8e9}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover{background:var(--panel2);color:#fff}
+button.small{font-size:.9rem;padding:7px 11px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:1rem/1.6 vazir,sans-serif;padding:10px 12px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0;min-width:0}
+input:focus,select:focus{border-color:var(--g);outline:none}
+input[type=search]{width:min(100%,260px)}
+input[type=password]{direction:ltr}
+#check input{font:bold 1.2rem monospace;direction:ltr;text-transform:uppercase;letter-spacing:.06em;width:9ch;text-align:center}
+input[type=checkbox]{appearance:none;width:24px;height:24px;min-width:24px;padding:0;border:2px solid var(--g);background:var(--bg);display:inline-grid;place-items:center;cursor:pointer;border-radius:0;vertical-align:middle}
+input[type=checkbox]:checked::after{content:'';width:14px;height:14px;background:var(--g);clip-path:polygon(0 39%,35% 70%,83% 0,100% 14%,40% 100%,27% 100%,0 66%)}
+label.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.8}
+output{display:block;color:var(--g);white-space:pre-line;font-size:1rem;margin-block:8px}
+.gate{width:min(100%,440px);margin:6vh auto}
+.muted{color:var(--soft)}
+.kicker{font:1rem noise;color:var(--g)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-block:14px}
+.tile{background:var(--panel);border:1px solid var(--line);padding:12px 14px}
+.tile b{display:block;font-size:1.45rem;color:var(--g)}
+.tile span{font-size:.9rem;color:var(--soft)}
+table.data{width:100%;border-collapse:collapse;font-size:.94rem}
+table.data th,table.data td{padding:9px 8px;text-align:right;border-bottom:1px solid #4b535c;white-space:nowrap}
+table.data th{position:sticky;top:0;background:#303842;color:var(--ink);font-weight:400;z-index:2}
+table.data tbody tr:hover{background:#232c36}
+table.data code{font:bold 1rem monospace;color:var(--g);direction:ltr;display:inline-block}
+.scroll{overflow:auto;max-height:64vh;border-top:2px solid var(--g)}
+td.detail{color:var(--soft);font-size:.9rem}
+.state{display:inline-block;padding:3px 9px;font-size:.85rem;border:1px solid}
+.state.in{color:var(--g);border-color:var(--g)}
+.state.out{color:var(--warn);border-color:var(--warn)}
+.state.none{color:var(--soft);border-color:var(--line)}
+.links-list{display:grid;gap:10px;margin-block-start:12px}
+.links-list .item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);padding:10px 12px}
+.links-list .item b{color:var(--g);font-size:1.35rem}
+.links-list input{flex:1 1 260px;direction:ltr;text-align:left;font-size:.9rem}
+.links-list .count{font-size:.9rem;color:var(--soft)}
+#preview{width:min(100%,380px);margin-block:10px;background:#000}
+dialog{background:var(--panel);color:var(--ink);width:min(94vw,520px);border:1px solid var(--g);padding:20px;border-radius:0}
+dialog::backdrop{background:#000b}
+dialog h2{color:var(--g)}
+.notice{border-inline-start:4px solid var(--g);background:#1d252e;padding:10px 14px;font-size:.95rem;margin-block:10px}
+.notice.warn{border-color:var(--warn)}
+.switch-list{display:grid;gap:14px}
+.switch{display:grid;gap:4px;border:1px solid var(--line);padding:14px}
+.switch label{display:flex;gap:10px;align-items:center;font-size:1.05rem;cursor:pointer}
+.switch small{color:var(--soft)}
+/* کلید روشن/خاموش جابه‌جاشونده به‌جای چک‌باکس */
+.switch input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:54px;height:28px;padding:0;margin:0;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:background .15s,border-color .15s}
+.switch input[type=checkbox]::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;background:var(--soft);transition:inset-inline-start .15s,background .15s}
+.switch input[type=checkbox]:checked{background:var(--g);border-color:var(--g)}
+.switch input[type=checkbox]:checked::after{inset-inline-start:29px;background:#171c23}
+.switch input[type=checkbox]:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-block-start:6px}
+.share input{flex:1 1 260px;direction:ltr;text-align:left;font-size:.9rem}
+.q-list{display:grid;gap:10px;margin-block:12px}
+.q-item{border:1px solid var(--line);padding:12px;display:grid;gap:8px;background:var(--panel2)}
+.q-head{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.q-head b{color:var(--g)}
+.q-kind{font-size:.85rem;color:var(--soft);border:1px solid var(--line);padding:2px 8px;white-space:nowrap}
+.chart{border:1px solid var(--line);padding:12px;margin-block:10px;background:var(--panel)}
+.chart h3{font-size:1.05rem;color:var(--ink);margin-block-end:4px}
+.bars{display:grid;gap:6px;margin-block-start:10px}
+.bar-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:.92rem}
+.bar-row .track{display:block;height:14px;background:var(--panel2);border:1px solid var(--line)}
+.bar-row .track i{display:block;height:100%;background:var(--g)}
+.bar-row .k,.bar-row .v{color:var(--soft);min-width:2ch}
+.texts{display:grid;gap:8px;margin-block-start:8px}
+.texts blockquote{margin:0;padding:8px 10px;border-inline-start:3px solid var(--g);background:#1d252e;font-size:.95rem}
+.texts blockquote small{display:block;margin-block-start:4px}
+dialog{max-height:88vh;overflow:auto}
+dialog h2{margin-block-end:12px}
+.dialog-form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field>span{font-size:1rem;color:var(--ink)}
+.field small{color:var(--soft)}
+dialog .bar{margin-block:4px 0}
+footer.site{border-top:1px solid #676b68;margin-block-start:26px;padding-block-start:12px;font-size:.9rem;color:var(--soft);display:grid;gap:6px;justify-items:start;text-align:start}
+footer.site .org{justify-self:center;text-align:center;width:100%}
+@media(max-width:760px){
+  body{width:94%}
+  .scroll{max-height:none}
+  #check input{width:7ch}
+  h1{font-size:1.45rem}
+  nav.top .brand img{width:64px}
+  nav.top .mark{width:56px}
+  nav.top .slogan{font-size:.92rem}
+}
+
+/* ---------- بخش ورود، آخرین ورودها و مهمان بدون کد ---------- */
+.panel.entry{border-color:var(--g)}
+.panel.entry h3{margin:16px 0 6px;font-size:1rem;color:var(--soft)}
+.recent{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.recent li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border:1px solid var(--line);font-size:.95rem}
+.recent li b{color:var(--g);font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);font-size:.85rem;white-space:nowrap}
+.chip.ok{border-color:var(--g);color:var(--g)}
+.chip.kid{border-color:#7fb0ff;color:#7fb0ff;font-size:.78rem;padding:1px 6px}
+.chip.gen{border-color:#c9a0ff;color:#c9a0ff;font-size:.78rem;padding:1px 6px}
+.name-cell{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+table.data tr.kid-row td{background:rgba(127,176,255,.06)}
+
+/* ورود ثبت‌شده: بدون وضعیت پیگیری */
+.followup-off{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* گزارش دعوت‌کننده‌ها در انتهای فهرست */
+table.data.compact th,table.data.compact td{padding:7px 10px;font-size:.95rem}
+.guest-inviter{display:grid;gap:6px;flex:1 1 220px;min-width:0}
+.guest-inviter>span{font-size:.9rem;color:var(--soft)}
+/* پنجرهٔ ثبت ورود خانواده */
+dialog:has(.entry-people){width:min(94vw,560px)}
+.entry-people{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.entry-person{display:flex;align-items:center;justify-content:space-between;gap:14px;
+  border:1px solid var(--line);padding:10px 12px;min-height:56px}
+.entry-person b{display:block;font-weight:600}
+.entry-person small{display:block;color:var(--soft);font-size:.82rem;margin-top:2px}
+.entry-person .switch{border:0;padding:0}
+.entry-person .switch label{display:flex;align-items:center;gap:8px;font-size:.9rem;cursor:pointer}
+/* جست‌وجوی نام در پذیرش */
+.entry-search{margin-block-start:20px;border-top:1px solid var(--line);padding-block-start:18px}
+.entry-search h3{font-size:1.05rem;color:var(--g);margin-block-end:10px}
+.entry-search .inline-field{display:grid;gap:6px;max-width:420px}
+.entry-search input{min-height:48px}
+.find-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.find-row{display:grid;gap:6px;border:1px solid var(--line);background:var(--panel2);padding:10px 12px}
+.find-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.find-name{display:block;font-weight:600;font-size:1.02rem}
+.find-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.find-row small{color:var(--soft);font-size:.84rem}
+.find-actions{display:flex;align-items:center;gap:10px;flex:none;margin-inline-start:auto}
+.find-actions button{min-height:40px;padding-block:0;padding-inline:14px}
+.find-row .chip.ok{border-color:var(--g);color:var(--g)}
+
+/* ---------- گزارش دعوت‌کننده‌ها: نمودار، مرتب‌سازی و پیام ---------- */
+.report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.report-tools{display:flex;gap:8px}
+.report-name-cell{display:grid;gap:2px}
+.report-name-cell small{color:var(--soft);font-size:.78rem}
+#inviterReport th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+#inviterReport th.sortable:hover{color:var(--g)}
+#inviterReport th[aria-sort="ascending"]::after{content:" ▲";font-size:.7em}
+#inviterReport th[aria-sort="descending"]::after{content:" ▼";font-size:.7em}
+#inviterReport .public-row td{background:rgba(127,176,255,.07)}
+#inviterReport .msg-btn{min-height:34px;padding-block:0;padding-inline:12px;font-size:.82rem}
+#inviterReport .diff.ok{color:var(--g)}
+#inviterReport .diff.warn{color:#ffcb95}
+.report-chart{display:grid;gap:8px;margin-block:8px 14px}
+.report-chart h3{margin:0;font-size:.95rem;color:var(--soft);font-weight:600}
+.chart-row{display:grid;grid-template-columns:minmax(120px,1.1fr) 2.4fr auto;gap:10px;align-items:center;font-size:.9rem}
+.chart-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-track{position:relative;height:14px;border:1px solid var(--line);background:var(--panel2);display:block}
+.chart-bar{position:absolute;inset-block:0;inset-inline-start:0;background:rgba(127,176,255,.25)}
+.chart-bar.here{background:var(--g);opacity:.85}
+.chart-value{color:var(--soft);font-size:.82rem;white-space:nowrap}

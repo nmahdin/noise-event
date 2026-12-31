@@ -1,0 +1,147 @@
+@font-face{font-family:noise;src:url(./Regular.ttf)}
+@font-face{font-family:light;src:url(./Light.ttf)}
+:root{--bg:#171c23;--ink:#faf3e6;--g:#d8fa32;--panel:#202731;--panel2:#2c343e;--line:#6c7375;--soft:#c9c4b8;--bad:#ff9b9b}
+*{box-sizing:border-box}
+body{margin:auto;padding-bottom:24px;width:min(92%,1180px);background:var(--bg);color:var(--ink);font:1.2rem/1.7 light,sans-serif}
+h1,h2,h3,b,strong{font-family:noise;font-weight:400}
+h1{margin:0;font-size:clamp(1.7rem,3.4vw,3.1rem);line-height:1.45}
+h2{margin:0 0 6px;font-size:1.65rem;color:var(--g);line-height:1.5}
+h3{margin:0;font-size:1.25rem;line-height:1.6}
+p{margin:12px 0}
+ul,ol{padding-inline-start:22px;margin:12px 0}
+li{margin-block:7px}
+a{color:var(--g)}
+small{display:block;font-size:.98rem;line-height:1.9;color:var(--soft)}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;font-size:.95em;color:var(--g)}
+.kicker{font:1rem noise;color:var(--g)}
+.jump{position:absolute;right:-9999px;background:var(--g);color:#171c23;padding:10px 16px;z-index:9}
+.jump:focus{right:12px;top:12px}
+
+/* ---------- سربرگ: فقط شعار در مرکز ---------- */
+nav.top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:20px 0;border-bottom:1px solid #676b68}
+nav.top .brand img{display:block;width:96px}
+nav.top .mark{display:block;width:88px}
+nav.top .mark img{display:block;width:100%}
+nav.top .slogan{margin:0;text-align:center;font:clamp(1.05rem,2.2vw,1.7rem)/1.5 noise;color:var(--ink)}
+
+/* ---------- چیدمان ---------- */
+main{padding:28px 0}
+.narrow{width:min(100%,660px);margin-inline:auto}
+.mid{width:min(100%,860px);margin-inline:auto}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:5%;min-height:calc(100svh - 210px)}
+.hero .copy{width:52%}
+.hero figure{width:44%;margin:0;position:relative}
+.hero figure>img{display:block;width:100%;box-shadow:-10px 10px var(--g)}
+.lead{font-size:1.2rem}
+.panel{background:var(--panel);border:1px solid var(--line);padding:22px}
+.panel+.panel{margin-block-start:18px}
+.block{margin-block:26px}
+.center{text-align:center}
+.cta{margin-block:22px 10px}
+a.btn.big,button.big{font-size:1.2rem;padding:16px 32px}
+
+/* ---------- دکمه‌ها ---------- */
+button,.btn{font:1.1rem/1.6 light,sans-serif;border:1px solid transparent;padding:13px 20px;background:var(--g);color:#171c23;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#fff8e9}
+.btn.primary{font:1.35rem noise;padding:17px 28px}
+.btn.primary::after{content:'←';margin-inline-start:28px}
+.btn.ghost{background:transparent;color:var(--g);border:1px solid var(--g)}
+.btn.ghost:hover{background:var(--g);color:#171c23}
+.btn.plain{background:none;color:var(--soft);text-decoration:underline;padding:10px 4px;font-size:1rem}
+.btn.plain:hover{color:var(--g);background:none}
+button:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ---------- مسیرها ---------- */
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-block-start:20px}
+.hub a.card{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--g);padding:20px;text-decoration:none;color:var(--ink)}
+.hub a.card:hover{background:#26303b;border-color:var(--g)}
+.hub a.card b{font-size:1.35rem;line-height:1.5}
+.hub a.card .go{margin-block-start:auto;color:var(--g);font-size:1rem}
+.hub a.card[aria-disabled=true]{opacity:.6}
+
+/* ---------- فرم‌ها ---------- */
+form.stacked{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field>span{font-size:1.02rem}
+input,select,textarea{width:100%;min-width:0;font:1.15rem/1.7 light,sans-serif;padding:12px 14px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0}
+input:focus,select:focus,textarea:focus{border-color:var(--g);outline:none}
+textarea{font-size:1.05rem;line-height:1.9;resize:vertical}
+input[type=tel],input[type=number],input[dir=ltr],input[name=code]{direction:ltr;text-align:right}
+input[type=text]{direction:rtl}
+input[type=checkbox]{appearance:none;width:26px;height:26px;min-width:26px;padding:0;border:2px solid var(--g);background:var(--bg);display:inline-grid;place-items:center;vertical-align:middle;cursor:pointer;border-radius:0}
+input[type=checkbox]:checked::after{content:'';width:15px;height:15px;background:var(--g);clip-path:polygon(0 39%,35% 70%,83% 0,100% 14%,40% 100%,27% 100%,0 66%)}
+label.check{display:flex;gap:10px;align-items:flex-start;font-size:1.02rem;line-height:1.8;cursor:pointer}
+label.check input{margin-top:5px}
+/* انتخاب خانم یا آقا */
+.choices{display:flex;gap:12px;flex-wrap:wrap;margin-block:6px}
+label.choice{display:flex;align-items:center;gap:9px;border:1px solid var(--line);padding:11px 18px;cursor:pointer;min-height:48px;font-size:1.02rem}
+label.choice input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:1px solid var(--line);background:var(--panel2);position:relative;flex:none}
+label.choice input:checked{background:var(--g);border-color:var(--g)}
+label.choice input:checked::after{content:"";position:absolute;inset:5px;background:#171c23}
+label.choice:has(input:checked){border-color:var(--g)}
+fieldset{min-width:0;margin:0;border:1px solid var(--line);padding:16px}
+legend{padding-inline:8px;color:var(--g);font:1.02rem noise}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+output{display:block;color:var(--g);white-space:pre-line;margin-block-start:10px}
+.notice{border-inline-start:4px solid var(--g);background:#1d252e;padding:14px 16px;font-size:1.02rem;line-height:1.85;margin-block:14px}
+.notice.warn{border-color:#ffcb95}
+.notice b{color:var(--g)}
+#rsvpBanner:empty{display:none}
+.share{display:flex;gap:8px;flex-wrap:wrap;align-items:center;word-break:break-all;font-size:1rem}
+
+/* ---------- نظرسنجی ---------- */
+.survey-questions{display:grid;gap:16px}
+.survey-q{display:grid;gap:10px}
+.rate{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:440px}
+.rate label{position:relative;cursor:pointer}
+.rate input{position:absolute;inset-inline-start:0;inset-block-start:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.rate span{display:grid;place-items:center;padding:13px 0;border:2px solid var(--line);background:var(--panel2);font:1.25rem noise;color:var(--ink)}
+.rate label:hover span{border-color:var(--g)}
+.rate input:checked+span{background:var(--g);border-color:var(--g);color:#171c23}
+.rate input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.detail{color:var(--soft);font-size:.92rem}
+
+/* ---------- کارت ورود ---------- */
+.cards-pick{display:grid;gap:8px;margin-block:14px}
+#card{display:block;width:min(100%,340px);margin:18px auto;border:1px solid var(--line)}
+#hint{margin-block-start:8px}
+
+/* ---------- تزئین اعلان‌ها ---------- */
+.buzz{position:absolute;inset:0;container-type:inline-size;pointer-events:none}
+.buzz span{position:absolute;background:#fff7e6;color:#171c23;padding:1.4cqw 2.2cqw;font:3.55cqw/1.45 light;box-shadow:-.8cqw .9cqw #171c23;border:2px solid #171c23;transform:rotate(-4deg)}
+.buzz span:nth-child(1){right:2%;top:5%;background:var(--g)}
+.buzz span:nth-child(2){left:-3%;top:11%;transform:rotate(4deg)}
+.buzz span:nth-child(3){right:-3%;top:23%;transform:rotate(4deg)}
+.buzz span:nth-child(4){left:-4%;top:32%}
+.buzz span:nth-child(5){left:1%;bottom:3%;font-size:3.25cqw;transform:rotate(3deg)}
+.buzz span:nth-child(6){right:-3%;top:50%}
+.buzz span:nth-child(7){right:-2%;bottom:19%}
+.buzz span:nth-child(8){left:-2%;bottom:28%;transform:rotate(4deg)}
+
+footer.site{display:grid;gap:6px;justify-items:start;text-align:start;border-top:1px solid #676b68;margin-block-start:40px;padding-block-start:16px;font-size:.95rem;color:var(--soft)}
+footer.site .org{justify-self:center;text-align:center;width:100%}
+footer.site a{color:var(--soft);text-decoration:none;border-bottom:1px dashed}
+footer.site a:hover{color:var(--g)}
+
+@media(max-width:860px){
+  .hub{grid-template-columns:1fr}
+  .hero{flex-direction:column-reverse;gap:28px;min-height:0;padding-block:12px}
+  .hero .copy,.hero figure{width:100%}
+  .hero .copy{text-align:center}
+  .hero figure{width:min(78vw,340px)}
+}
+@media(max-width:620px){
+  body{width:94%;font-size:1.1rem}
+  nav.top{grid-template-columns:auto 1fr auto;gap:8px}
+  nav.top .brand img{width:70px}
+  nav.top .mark{width:62px}
+  nav.top .slogan{font-size:.98rem;line-height:1.6}
+  .grid2{grid-template-columns:1fr}
+  .options{grid-template-columns:1fr}
+  .panel{padding:16px}
+  .btn.primary{width:100%;padding-inline:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
