@@ -167,22 +167,20 @@
     return String(group.name).replace(' (دعوت مستقیم)', '').split(' — ').pop().trim();
   }
 
-  /* متن گزارش: تعداد ثبت‌نام‌شده‌ها و بعد فهرست نام‌ها با نقش، جنسیت و وضعیت ورود. */
+  /* متن گزارش: تعداد ثبت‌نام‌شده‌ها و بعد فهرست نام‌ها با نقش و جنسیت؛ وضعیت ورود در پیام نمی‌آید. */
   function reportMessage(group) {
     const lines = [];
     const greet = greetName(group);
     lines.push(greet ? 'سلام ' + greet + '؛' : 'سلام؛');
-    lines.push((group.open ? 'با دعوت عمومی ' : 'با دعوت شما ') + fa(group.everyone)
-      + ' نفر ثبت‌نام کرده‌اند و تا این لحظه ' + fa(group.here) + ' نفر وارد شده‌اند.');
+    lines.push((group.open ? 'با دعوت عمومی ' : 'با دعوت شما ') + fa(group.everyone) + ' نفر ثبت‌نام کرده‌اند.');
     lines.push('');
     lines.push('فهرست ثبت‌نام‌شده‌ها:');
     group.members.forEach((member, index) => {
-      const details = [member.role, genderLabel(member), member.entered ? 'وارد شده' : 'وارد نشده']
-        .filter(Boolean).join('، ');
+      const details = [member.role, genderLabel(member)].filter(Boolean).join('، ');
       lines.push(fa(index + 1) + ') ' + member.name + ' (' + details + ')');
     });
     lines.push('');
-    lines.push('با سپاس — برگزارکنندهٔ رویداد');
+    lines.push('با سپاس، بخش دعوت');
     return lines.join('\n');
   }
 
