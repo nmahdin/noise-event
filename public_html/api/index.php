@@ -35,7 +35,8 @@ function rsvpMode():string {
 /* کدهای خطای SQLite به پیام قابل‌فهم تبدیل می‌شوند تا پیام «دیتابیس» مبهم نماند. */
 function dbReason(Throwable $e): string {
     if(!$e instanceof PDOException||!isset($e->errorInfo[1]))return 'internal';
-    $map=[5=>'busy',6=>'busy',8=>'readonly',10=>'io',11=>'corrupt',13=>'diskfull',14=>'cantopen',26=>'corrupt'];
+    // ۱۹ یعنی تعارض یکتایی (همین شماره یا کد هم‌زمان ثبت شده)، ۱ یعنی خطای کوئری یا جدول ناقص.
+    $map=[1=>'schema',5=>'busy',6=>'busy',8=>'readonly',10=>'io',11=>'corrupt',13=>'diskfull',14=>'cantopen',19=>'conflict',26=>'corrupt'];
     return $map[(int)$e->errorInfo[1]]??'database';
 }
 /* پیام واقعی خطا فقط در پوشهٔ خصوصی نوشته می‌شود، نه در پاسخ عمومی. */
