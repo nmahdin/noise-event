@@ -1,14 +1,17 @@
 @font-face{font-family:noise;src:url(../Regular.ttf)}
 @font-face{font-family:light;src:url(../Light.ttf)}
+/* فونت عادی و خوانا برای متن پنل؛ عنوان‌ها فونت نمایشی نویز را نگه می‌دارند. */
+@font-face{font-family:vazir;src:url(../Vazir-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:vazir;src:url(../Vazir-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{--bg:#171c23;--ink:#faf3e6;--g:#d8fa32;--panel:#202731;--panel2:#2c343e;--line:#6c7375;--soft:#c9c4b8;--bad:#ff9b9b;--warn:#ffcb95}
 *{box-sizing:border-box}
-body{margin:auto;width:min(96%,1440px);background:var(--bg);color:var(--ink);font:1.05rem/1.7 light,sans-serif;padding-bottom:24px}
+body{margin:auto;width:min(96%,1440px);background:var(--bg);color:var(--ink);font:1.05rem/1.7 vazir,sans-serif;padding-bottom:24px}
 h1,h2,h3{font-family:noise;font-weight:400;margin:0}
 h1{font-size:1.85rem;margin-block:10px 4px}
 h2{font-size:1.3rem;color:var(--g);line-height:1.5}
 h3{font-size:1.02rem}
 p{margin:10px 0}
-b,strong{font-family:noise;font-weight:400}
+b,strong{font-family:vazir;font-weight:700}
 small{display:block;font-size:.9rem;line-height:1.8;color:var(--soft)}
 a{color:var(--g)}
 code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
@@ -62,13 +65,13 @@ table.data .share-bar{display:block;height:10px;background:var(--panel2);border:
 table.data .share-bar i{display:block;height:100%;background:var(--g)}
 table.data tfoot th,table.data tfoot td{border-top:2px solid var(--g);font-weight:700;color:var(--ink);text-align:start}
 table.data tfoot td{font-variant-numeric:tabular-nums}
-button,.btn{font:1rem/1.55 light,sans-serif;border:1px solid transparent;padding:11px 16px;background:var(--g);color:#171c23;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;border-radius:0}
+button,.btn{font:1rem/1.55 vazir,sans-serif;border:1px solid transparent;padding:11px 16px;background:var(--g);color:#171c23;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;border-radius:0}
 button:hover,.btn:hover{background:#fff8e9}
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button.ghost:hover{background:var(--panel2);color:#fff}
 button.small{font-size:.9rem;padding:7px 11px}
 button:disabled{opacity:.45;cursor:not-allowed}
-input,select{font:1rem/1.6 light,sans-serif;padding:10px 12px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0;min-width:0}
+input,select{font:1rem/1.6 vazir,sans-serif;padding:10px 12px;background:#faf3e6;color:#171c23;border:2px solid transparent;border-radius:0;min-width:0}
 input:focus,select:focus{border-color:var(--g);outline:none}
 input[type=search]{width:min(100%,260px)}
 input[type=password]{direction:ltr}

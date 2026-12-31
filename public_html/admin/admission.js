@@ -62,22 +62,34 @@
       const name = A.who(row, hosts);
       const group = map.get(name) || {
         name, files: 0, people: 0, women: 0, men: 0, noGender: 0,
-        kids: 0, girls: 0, boys: 0, present: 0, kidsPresent: 0, open: false
+        kids: 0, girls: 0, boys: 0, present: 0, kidsPresent: 0, open: false, members: []
       };
       group.files += 1;
       group.open = group.open || (!row.inviter && (!row.ref || row.ref === 'Z'));
-      [row].concat(companionsOf(row)).forEach((person) => {
+      [row].concat(companionsOf(row)).forEach((person, index) => {
         group.people += 1;
         if (person.gender === 'f') group.women += 1;
         else if (person.gender === 'm') group.men += 1;
         else group.noGender += 1;
         if (person.entered) group.present += 1;
+        group.members.push({
+          name: personLabel(person, index === 0),
+          role: index === 0 ? 'سرپرست' : 'همراه',
+          gender: person.gender,
+          entered: Boolean(person.entered)
+        });
       });
       A.kidsOf(row).forEach((kid) => {
         group.kids += 1;
         if (kid.gender === 'f') group.girls += 1;
         else if (kid.gender === 'm') group.boys += 1;
         if (kid.entered) group.kidsPresent += 1;
+        group.members.push({
+          name: (kid.name || 'کودک').trim(),
+          role: 'کودک',
+          gender: kid.gender,
+          entered: Boolean(kid.entered)
+        });
       });
       map.set(name, group);
     });
@@ -135,17 +147,52 @@
     return value === null || value === undefined ? '—' : fa(value) + '٪';
   }
 
+  /* نام هر نفر: سرپرست از پرونده و همراه و کودک از فهرست اعضا می‌آید. */
+  function personLabel(person, isHost) {
+    const name = isHost
+      ? (String(person.first_name || '') + ' ' + String(person.last_name || '')).trim()
+      : String(person.name || '').trim();
+    return name || 'بی‌نام';
+  }
+
+  function genderLabel(member) {
+    if (member.gender === 'f') return member.role === 'کودک' ? 'دختر' : 'خانم';
+    if (member.gender === 'm') return member.role === 'کودک' ? 'پسر' : 'آقا';
+    return '';
+  }
+
+  /* عنوان گروه مثل «A — مریم» یا «A (دعوت مستقیم)» است؛ برای سلام فقط نام می‌ماند. */
+  function greetName(group) {
+    if (group.open) return '';
+    return String(group.name).replace(' (دعوت مستقیم)', '').split(' — ').pop().trim();
+  }
+
+  /* متن گزارش: تعداد ثبت‌نام‌شده‌ها و بعد فهرست نام‌ها با نقش، جنسیت و وضعیت ورود. */
   function reportMessage(group) {
-    return 'سلام ' + group.name + '؛ تا این لحظه ' + fa(group.here) + ' نفر از ' + fa(group.everyone)
-      + ' نفری که با دعوت شما ثبت‌نام کرده‌اند وارد شده‌اند.';
+    const lines = [];
+    const greet = greetName(group);
+    lines.push(greet ? 'سلام ' + greet + '؛' : 'سلام؛');
+    lines.push((group.open ? 'با دعوت عمومی ' : 'با دعوت شما ') + fa(group.everyone)
+      + ' نفر ثبت‌نام کرده‌اند و تا این لحظه ' + fa(group.here) + ' نفر وارد شده‌اند.');
+    lines.push('');
+    lines.push('فهرست ثبت‌نام‌شده‌ها:');
+    group.members.forEach((member, index) => {
+      const details = [member.role, genderLabel(member), member.entered ? 'وارد شده' : 'وارد نشده']
+        .filter(Boolean).join('، ');
+      lines.push(fa(index + 1) + ') ' + member.name + ' (' + details + ')');
+    });
+    lines.push('');
+    lines.push('با سپاس — برگزارکنندهٔ رویداد');
+    return lines.join('\n');
   }
 
   async function copyReportMessage(group) {
     const out = A.q('#reportNotice');
     const text = reportMessage(group);
+    const label = group.open ? 'دعوت عمومی' : greetName(group);
     try {
       await navigator.clipboard.writeText(text);
-      out.textContent = 'متن پیام برای «' + group.name + '» کپی شد.';
+      out.textContent = 'گزارش «' + label + '» با ' + fa(group.everyone) + ' نفر کپی شد؛ می‌توانید آن را در پیام‌رسان بچسبانید.';
     } catch (err) {
       out.textContent = text;
     }
