@@ -18,10 +18,9 @@ require __DIR__ . '/../inc/top.php';
         </div>
       </div>
     <?php else: ?>
-      <p class="kicker">دعوت اختصاصی — حرف <?= htmlspecialchars($ref, ENT_QUOTES, 'UTF-8') ?></p>
+      <p class="kicker">دعوت اختصاصی</p>
       <h1>دعوت شما رسید</h1>
-      <p class="lead" id="hostLine">شما با لینک اختصاصی دعوت وارد شده‌اید. ثبت‌نام شما به همین دعوت‌کننده متصل می‌شود.</p>
-      <p><small id="hostName"></small></p>
+      <p class="lead" id="hostLine">شما با لینک اختصاصی دعوت وارد شده‌اید.</p>
 
       <div class="panel">
         <h2>یک گام باقی مانده است</h2>

@@ -208,7 +208,7 @@
     const banner = q('#inviteBanner');
     if (banner && ref()) {
       banner.hidden = false;
-      banner.innerHTML = '<b>شما با لینک اختصاصی دعوت وارد شده‌اید.</b> ثبت‌نام شما به همین دعوت‌کننده متصل می‌شود.';
+      banner.innerHTML = '<b>شما با لینک اختصاصی دعوت وارد شده‌اید.</b>';
     }
     checkStatus();
   }
