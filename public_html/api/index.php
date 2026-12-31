@@ -23,6 +23,11 @@ function run(string $query,array $args=[]):PDOStatement {
     $stmt->execute($args);
     return $stmt;
 }
+/* بررسی وجود ستون پیش از مهاجرت؛ PRAGMA روی جدولِ نبوده فهرست خالی می‌دهد. */
+function hasColumn(string $table,string $column):bool {
+    global $db;
+    return in_array($column,array_column($db->query('PRAGMA table_info('.$table.')')->fetchAll(),'name'),true);
+}
 function setting(string $key):string {
     $value=run('SELECT value FROM settings WHERE key=?',[$key])->fetchColumn();
     return $value===false?'':(string)$value;
@@ -73,24 +78,8 @@ try {
     } catch (Throwable $e) { dbLog($e,'wal'); }
     $db->exec('PRAGMA temp_store=MEMORY');
     $db->exec('CREATE TABLE IF NOT EXISTS invites(id INTEGER PRIMARY KEY, phone TEXT NOT NULL UNIQUE,first_name TEXT NOT NULL,last_name TEXT NOT NULL,created INTEGER NOT NULL,code TEXT NOT NULL UNIQUE,receipt TEXT NOT NULL,contacted INTEGER NOT NULL DEFAULT 0,entered INTEGER,inviter TEXT)');
-    // دیتابیس‌های قبلی ستون دعوت‌کننده را ندارند؛ یک‌بار اضافه می‌شود.
-    if(!in_array('inviter',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true))
-        $db->exec('ALTER TABLE invites ADD COLUMN inviter TEXT');
-    // غرفهٔ کودک: «ورود به برنامه» (entered) از «ورود به غرفه» (booth) جداست.
-    if(!in_array('booth',array_column(run('PRAGMA table_info(people)')->fetchAll(),'name'),true)){
-        $db->exec('ALTER TABLE people ADD COLUMN booth INTEGER');
-    }
-    if(!in_array('gender',array_column(run('PRAGMA table_info(invites)')->fetchAll(),'name'),true)){
-        $db->exec('ALTER TABLE invites ADD COLUMN gender TEXT');
-    }
-    if(!in_array('gender',array_column(run('PRAGMA table_info(people)')->fetchAll(),'name'),true)){
-        $db->exec('ALTER TABLE people ADD COLUMN gender TEXT');
-    }
-    if(setting('kids_booth')===''){
-        // دادهٔ قدیمی: ورود کودک همان ورود به غرفه بود.
-        $db->exec('UPDATE people SET booth=entered WHERE child=1 AND entered IS NOT NULL AND booth IS NULL');
-        run("INSERT INTO settings VALUES('kids_booth','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
-    }
+    /* همهٔ جدول‌ها پیش از هر مهاجرت ساخته می‌شوند؛ اگر ALTER روی جدولِ ساخته‌نشده اجرا شود،
+       درخواست با «no such table» شکست می‌خورد و ساختن بقیهٔ جدول‌ها هم نیمه‌کاره می‌ماند. */
     $db->exec('CREATE TABLE IF NOT EXISTS limits(bucket TEXT PRIMARY KEY,hits INTEGER,expires INTEGER)');
     $db->exec("CREATE TABLE IF NOT EXISTS parties(owner INTEGER PRIMARY KEY,kind TEXT,ref TEXT,pin TEXT);
     CREATE TABLE IF NOT EXISTS people(code TEXT PRIMARY KEY,owner INTEGER,name TEXT,child INTEGER,entered INTEGER,departed INTEGER);
@@ -102,6 +91,20 @@ try {
     CREATE TABLE IF NOT EXISTS survey_values(answer INTEGER NOT NULL,question INTEGER NOT NULL,value TEXT NOT NULL,PRIMARY KEY(answer,question));
     CREATE UNIQUE INDEX IF NOT EXISTS survey_code ON survey_answers(code) WHERE code IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS survey_token ON survey_answers(token) WHERE token IS NOT NULL");
+    /* مهاجرت ستون‌ها: هر ستون فقط یک‌بار اضافه می‌شود و خطای مهاجرت سایت را از کار نمی‌اندازد. */
+    foreach([['invites','inviter','TEXT'],['people','booth','INTEGER'],['invites','gender','TEXT'],['people','gender','TEXT']] as [$migrateTable,$migrateColumn,$migrateType]){
+        try{
+            if(hasColumn($migrateTable,$migrateColumn))continue;
+            $db->exec('ALTER TABLE '.$migrateTable.' ADD COLUMN '.$migrateColumn.' '.$migrateType);
+        }catch(Throwable $e){dbLog($e,'migrate');}
+    }
+    if(setting('kids_booth')===''){
+        try{
+            // دادهٔ قدیمی: ورود کودک همان ورود به غرفه بود.
+            $db->exec('UPDATE people SET booth=entered WHERE child=1 AND entered IS NOT NULL AND booth IS NULL');
+            run("INSERT INTO settings VALUES('kids_booth','1') ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+        }catch(Throwable $e){dbLog($e,'migrate');}
+    }
     /* همراه‌های قدیمی که نامشان فقط «همراه ۱» بود، نام سرپرست را می‌گیرند؛ فقط یک‌بار. */
     if(setting('companion_names')===''){
         $adultsRows=run('SELECT p.code,p.name,i.first_name,i.last_name FROM people p JOIN invites i ON i.id=p.owner WHERE p.child=0')->fetchAll();
