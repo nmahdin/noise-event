@@ -131,7 +131,7 @@
     A.q('#dlgGuardian').textContent = 'سرپرست: ' + A.fullname(row) + ' — ' + row.phone;
     A.q('#dlgHistory').textContent = moves.filter((m) => m.code === person.code)
       .map((m) => (m.direction === 'in' ? 'ورود ' : 'تحویل ') + A.day(m.stamp) + ' ' + A.clock(m.stamp))
-      .join(' / ') || 'تا حالا ورود و خروجی ثبت نشده است.';
+      .join(' / ') || 'تا این لحظه ورود و خروجی ثبت نشده است.';
     A.q('#move').textContent = A.place(person) === 'داخل غرفه' ? 'ثبت تحویل از غرفه' : 'ثبت ورود به غرفه';
     A.q('#verified').checked = false;
     dialog.showModal();
@@ -161,22 +161,22 @@
     const phone = form.elements.kphone.value.trim();
     const gender = form.elements.kgender.value;
     if (!first || !last) {
-      out.textContent = 'نام و نام خانوادگی کودک را بنویس.';
+      out.textContent = 'نام و نام خانوادگی کودک را بنویسید.';
       return;
     }
     if (gender !== 'f' && gender !== 'm') {
-      out.textContent = 'مشخص کن کودک دختر است یا پسر.';
+      out.textContent = 'مشخص کنید کودک دختر است یا پسر.';
       return;
     }
     if (!/^0?9[0-9]{9}$/.test(A.latin(phone).replace(/[^0-9]/g, ''))) {
-      out.textContent = 'شمارهٔ تماس همراه را درست بنویس؛ مثل 09121234567.';
+      out.textContent = 'شمارهٔ تماس همراه را درست وارد کنید؛ مانند 09121234567.';
       return;
     }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
     const res = await attempt({ guestKid: { first, last, phone, gender } });
     button.disabled = false;
-    if (!res) { out.textContent = 'ثبت کودک انجام نشد؛ پیام بالا را ببین.'; return; }
+    if (!res) { out.textContent = 'ثبت کودک انجام نشد؛ پیام بالا را ببینید.'; return; }
     form.reset();
     out.textContent = res.notice || 'کودک مهمان ثبت شد.';
   });
@@ -230,7 +230,7 @@
       ExcelJS = await A.loadExcel();
     } catch (err) {
       button.disabled = false;
-      notice.textContent = 'کتابخانهٔ اکسل بار نشد؛ اتصال را بررسی کن و دوباره بزن.';
+      notice.textContent = 'کتابخانهٔ اکسل بارگذاری نشد؛ اتصال را بررسی و دوباره تلاش کنید.';
       return;
     }
     button.disabled = false;

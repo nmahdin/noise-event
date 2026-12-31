@@ -170,7 +170,7 @@
     });
 
     function summarize() {
-      note.textContent = 'سرپرست همیشه ثبت می‌شود. کلید هر نفر را خاموش کن تا در ورود ثبت نشود. '
+      note.textContent = 'سرپرست همیشه ثبت می‌شود. کلید هر نفر را خاموش کنید تا در ورود ثبت نشود. '
         + 'اکنون ' + A.fa(pending.codes.size) + ' نفر از ' + A.fa(1 + row.people.length) + ' نفر انتخاب شده‌اند.';
     }
     summarize();
@@ -191,7 +191,7 @@
     button.disabled = true;
     const res = await attempt({ enterCodes: codes });
     button.disabled = false;
-    if (!res) { out.textContent = 'ثبت ورود انجام نشد؛ پیام بالای صفحه را ببین.'; return; }
+    if (!res) { out.textContent = 'ثبت ورود انجام نشد؛ پیام بالای صفحه را ببینید.'; return; }
     dialog.close();
     pending = null;
     notice.textContent = res.notice || (res.changed ? 'ورود ' + A.fa(codes.length) + ' نفر ثبت شد ✓' : 'این افراد قبلاً وارد شده بودند.');
@@ -263,18 +263,18 @@
     const last = form.elements.glast.value.trim();
     const gender = form.elements.ggender.value;
     if (!first || !last) {
-      out.textContent = 'نام و نام خانوادگی مهمان را بنویس.';
+      out.textContent = 'نام و نام خانوادگی مهمان را بنویسید.';
       return;
     }
     if (gender !== 'f' && gender !== 'm') {
-      out.textContent = 'مشخص کن مهمان خانم است یا آقا.';
+      out.textContent = 'مشخص کنید مهمان خانم است یا آقا.';
       return;
     }
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
     const res = await attempt({ guest: { first, last, gender, ref: A.q('#ginviter').value } });
     button.disabled = false;
-    if (!res) { out.textContent = 'ثبت مهمان انجام نشد؛ پیام بالا را ببین.'; return; }
+    if (!res) { out.textContent = 'ثبت مهمان انجام نشد؛ پیام بالا را ببینید.'; return; }
     form.reset();
     A.q('#ginviter').value = 'Z';
     out.textContent = 'مهمان بدون کد ثبت شد: ' + first + ' ' + last;
@@ -411,7 +411,7 @@
     });
     if (out) {
       out.textContent = hits.length > MAX_RESULTS
-        ? A.fa(hits.length - MAX_RESULTS) + ' نتیجهٔ دیگر هم هست؛ نام را دقیق‌تر بنویس.'
+        ? A.fa(hits.length - MAX_RESULTS) + ' نتیجهٔ دیگر هم وجود دارد؛ نام را دقیق‌تر بنویسید.'
         : '';
     }
   }

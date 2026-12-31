@@ -12,11 +12,11 @@
   let questions = [];
 
   const MESSAGES = {
-    closed: 'نظرسنجی بسته است. الان پاسخ تازه ثبت نمی‌شود.',
-    done: 'برای این کد یا این مرورگر قبلاً پاسخ ثبت شده است.',
-    code: 'این کد پذیرش پیدا نشد. کد یک حرف و سه رقم است؛ مثل A123.',
-    answer: 'به سؤال‌های ستاره‌دار پاسخ بده.',
-    429: 'کمی بعد دوباره تلاش کن.'
+    closed: 'نظرسنجی بسته است. در حال حاضر پاسخ تازه ثبت نمی‌شود.',
+    done: 'برای این کد یا این مرورگر پیش‌تر پاسخ ثبت شده است.',
+    code: 'این کد پذیرش پیدا نشد. کد شامل یک حرف و سه رقم است؛ مانند A123.',
+    answer: 'به سؤال‌های ستاره‌دار پاسخ دهید.',
+    429: 'تعداد درخواست‌ها زیاد است؛ چند دقیقهٔ دیگر دوباره تلاش کنید.'
   };
 
   function surveyToken() {
@@ -73,7 +73,7 @@
         const select = document.createElement('select');
         select.id = 'q' + question.id;
         select.setAttribute('aria-label', question.prompt);
-        select.add(new Option('انتخاب کن', ''));
+        select.add(new Option('انتخاب کنید', ''));
         question.options.forEach((option) => select.add(new Option(option, option)));
         field.append(select);
         if (window.Picker) window.Picker.enhance(select);
@@ -82,7 +82,7 @@
         area.id = 'q' + question.id;
         area.rows = 4;
         area.maxLength = 500;
-        area.placeholder = 'هر چه دوست داری بنویس…';
+        area.placeholder = 'هر آنچه مایل هستید بنویسید…';
         area.setAttribute('aria-label', question.prompt);
         field.append(area);
       }
@@ -134,8 +134,8 @@
       return;
     }
     if (data.answered) {
-      showDone('قبلاً پاسخ داده‌ای');
-      q('#done').querySelector('p').textContent = 'برای این مرورگر یک پاسخ ثبت شده است. اگر می‌خواهی نظرت را عوض کنی، با برگزارکننده تماس بگیر.';
+      showDone('پیش‌تر پاسخ داده‌اید');
+      q('#done').querySelector('p').textContent = 'برای این مرورگر یک پاسخ ثبت شده است. برای تغییر نظر، با برگزارکننده تماس بگیرید.';
       return;
     }
     questions = data.questions || [];
@@ -165,7 +165,7 @@
         form.hidden = true;
         closed.hidden = false;
       } else if (reason === 'done') {
-        showDone('قبلاً پاسخ داده‌ای');
+        showDone('پیش‌تر پاسخ داده‌اید');
       } else if (reason === 'code') {
         out.textContent = MESSAGES.code;
         codeInput.focus();

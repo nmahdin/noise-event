@@ -38,7 +38,7 @@ require __DIR__ . '/../inc/top.php';
       <button type="button" class="ghost" onclick="document.getElementById('file').click()">خواندن عکس کارت</button>
       <input hidden type="file" accept="image/*" id="file">
     </form>
-    <small>کد را بزن و «ثبت ورود» را بفشار. اگر کد برای یک نفر تنها باشد همان لحظه ثبت می‌شود؛ اگر سرپرست همراه یا کودک داشته باشد، پنجره‌ای باز می‌شود که هر نفر را حاضر یا غایب کنی.</small>
+    <small>کد را وارد کنید و «ثبت ورود» را بفشارید. اگر کد متعلق به یک نفر تنها باشد، همان لحظه ثبت می‌شود؛ اگر سرپرست همراه یا کودک داشته باشد، پنجره‌ای باز می‌شود تا حضور هر نفر را تعیین کنید.</small>
 
     <dialog id="familyDialog" aria-labelledby="familyTitle">
       <h2 id="familyTitle">ثبت ورود</h2>
@@ -57,7 +57,7 @@ require __DIR__ . '/../inc/top.php';
       <label class="inline-field"><span>نام، نام خانوادگی یا شمارهٔ تماس</span>
         <input id="findName" type="search" placeholder="مثلاً سارا، احمدی یا ۰۹۱۲" autocomplete="off" enterkeyhint="go">
       </label>
-      <small id="findHint">همان لحظه فیلتر می‌شود؛ نام و شماره با هم جست‌وجو می‌شوند. «ثبت ورود» هر ردیف را بزن، یا Enter بزن تا ورود اولین نتیجه ثبت شود.</small>
+      <small id="findHint">فهرست همان لحظه فیلتر می‌شود؛ نام و شماره با هم جست‌وجو می‌شوند. دکمهٔ «ثبت ورود» هر ردیف را بفشارید، یا کلید Enter را بزنید تا ورود نخستین نتیجه ثبت شود.</small>
       <ul class="find-list" id="findList"></ul>
       <output id="findOutput" role="status" aria-live="polite"></output>
     </div>
@@ -90,7 +90,7 @@ require __DIR__ . '/../inc/top.php';
         <button type="submit">ثبت مهمان</button>
       </div>
     </form>
-    <small>برای کسی که کارت و کد ندارد؛ نام و نام خانوادگی و خانم/آقا لازم است. دعوت‌کننده را از فهرست انتخاب کن؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
+    <small>برای کسی که کارت و کد ندارد؛ نام و نام خانوادگی و خانم/آقا لازم است. دعوت‌کننده را از فهرست انتخاب کنید؛ گزینهٔ آخر «Z» یعنی دعوت عمومی و آزاد. ورود این مهمان همان لحظه ثبت می‌شود.</small>
     <output id="guestNotice" role="status" aria-live="polite"></output>
   </div>
 </div>

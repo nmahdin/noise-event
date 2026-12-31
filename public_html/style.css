@@ -104,33 +104,6 @@ output{display:block;color:var(--g);white-space:pre-line;margin-block-start:10px
 .rate input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
 .detail{color:var(--soft);font-size:.92rem}
 
-/* ---------- بازی توجه ---------- */
-.game{width:min(100%,620px);margin-inline:auto}
-.game .step{display:flex;justify-content:space-between;align-items:center;font-size:1rem;color:var(--soft);margin-block-end:6px}
-.progress{height:12px;background:var(--panel2);overflow:hidden;border:1px solid var(--line)}
-.progress>i{display:block;height:100%;background:var(--g)}
-.budget{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-block:14px;font-size:1.02rem}
-.budget b{color:var(--g);font:1.3rem noise}
-.ad{border:2px dashed var(--line);padding:20px;margin-block:18px;background:#1b232c}
-.ad .src{font-size:.95rem;color:var(--soft);display:block;margin-block-end:8px}
-.ad h3{font-size:1.45rem}
-.ad p{margin:10px 0 0}
-.options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-block-start:16px}
-.options button{background:var(--panel2);color:#fff;border:1px solid var(--line);font-size:1.05rem;padding:15px 12px}
-.options button:hover:not(:disabled){background:var(--g);color:#171c23}
-.options button.reject{background:transparent}
-.result-box{border:2px solid var(--g);padding:16px;background:#1e2620}
-.result-box.lost{border-color:#ffcb95;background:#262019}
-.result-box b{display:block;font:1.25rem noise;color:var(--g);margin-block-end:6px}
-.result-box.lost b{color:#ffcb95}
-.result-box .line{display:flex;justify-content:space-between;font-size:1rem;border-block-start:1px solid #47505a;margin-block-start:8px;padding-block-start:8px}
-table.summary{width:100%;border-collapse:collapse;font-size:1rem;margin-block:12px}
-table.summary th,table.summary td{text-align:right;padding:9px 6px;border-bottom:1px solid #4b535c}
-table.summary th{font-size:.92rem;color:var(--soft);font-weight:400}
-table.summary tr:last-child td{border-bottom:0}
-td.ok{color:var(--g)}
-td.no{color:var(--bad)}
-
 /* ---------- کارت ورود ---------- */
 .cards-pick{display:grid;gap:8px;margin-block:14px}
 #card{display:block;width:min(100%,340px);margin:18px auto;border:1px solid var(--line)}

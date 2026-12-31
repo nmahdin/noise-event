@@ -65,7 +65,7 @@
     } else {
       instance.label.classList.remove('has-code');
       instance.label.replaceChildren();
-      instance.label.textContent = labelOf(instance.select) || 'انتخاب کن';
+      instance.label.textContent = labelOf(instance.select) || 'انتخاب کنید';
     }
     Array.from(instance.list.children).forEach((item) => {
       const selected = Number(item.dataset.index) === instance.select.selectedIndex;

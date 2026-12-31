@@ -195,3 +195,25 @@ dialog:has(.entry-people){width:min(94vw,560px)}
 .find-actions{display:flex;align-items:center;gap:10px;flex:none;margin-inline-start:auto}
 .find-actions button{min-height:40px;padding-block:0;padding-inline:14px}
 .find-row .chip.ok{border-color:var(--g);color:var(--g)}
+
+/* ---------- گزارش دعوت‌کننده‌ها: نمودار، مرتب‌سازی و پیام ---------- */
+.report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.report-tools{display:flex;gap:8px}
+.report-name-cell{display:grid;gap:2px}
+.report-name-cell small{color:var(--soft);font-size:.78rem}
+#inviterReport th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+#inviterReport th.sortable:hover{color:var(--g)}
+#inviterReport th[aria-sort="ascending"]::after{content:" ▲";font-size:.7em}
+#inviterReport th[aria-sort="descending"]::after{content:" ▼";font-size:.7em}
+#inviterReport .public-row td{background:rgba(127,176,255,.07)}
+#inviterReport .msg-btn{min-height:34px;padding-block:0;padding-inline:12px;font-size:.82rem}
+#inviterReport .diff.ok{color:var(--g)}
+#inviterReport .diff.warn{color:#ffcb95}
+.report-chart{display:grid;gap:8px;margin-block:8px 14px}
+.report-chart h3{margin:0;font-size:.95rem;color:var(--soft);font-weight:600}
+.chart-row{display:grid;grid-template-columns:minmax(120px,1.1fr) 2.4fr auto;gap:10px;align-items:center;font-size:.9rem}
+.chart-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-track{position:relative;height:14px;border:1px solid var(--line);background:var(--panel2);display:block}
+.chart-bar{position:absolute;inset-block:0;inset-inline-start:0;background:rgba(127,176,255,.25)}
+.chart-bar.here{background:var(--g);opacity:.85}
+.chart-value{color:var(--soft);font-size:.82rem;white-space:nowrap}

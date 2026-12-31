@@ -8,7 +8,7 @@ require __DIR__ . '/../inc/top.php';
 <main id="main">
   <div class="narrow">
     <h1>پذیرش</h1>
-    <p class="lead">این فرم برای <strong>خودت، همراهانت و کودکانت</strong> است. هر نفر یک کارت و کد جدا می‌گیرد.</p>
+    <p class="lead">این فرم برای <strong>شما، همراهان و کودکانتان</strong> است. هر نفر یک کارت و کد جداگانه دریافت می‌کند.</p>
 
     <form class="panel stacked" id="join" data-rsvp novalidate>
       <fieldset>
@@ -27,7 +27,7 @@ require __DIR__ . '/../inc/top.php';
         </div>
         <label class="field"><span>شمارهٔ موبایل</span>
           <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxxx" required maxlength="20">
-          <small>یک شماره برای کل ثبت‌نام کافی است؛ کارت‌ها بعد از ثبت روی همین شماره قابل بازیابی‌اند.</small>
+          <small>یک شماره برای کل ثبت‌نام کافی است؛ کارت‌ها پس از ثبت با همین شماره قابل بازیابی هستند.</small>
         </label>
       </fieldset>
 
@@ -41,7 +41,7 @@ require __DIR__ . '/../inc/top.php';
             <input type="number" name="men" id="men" min="0" max="49" inputmode="numeric" value="0" required>
           </label>
         </div>
-        <small>بدون خودت و کودکان. هر همراه یک کارت و کد جدا می‌گیرد.</small>
+        <small>بدون خودتان و کودکان. هر همراه یک کارت و کد جداگانه دریافت می‌کند.</small>
       </fieldset>
 
       <fieldset>
@@ -55,17 +55,17 @@ require __DIR__ . '/../inc/top.php';
           </label>
         </div>
         <div id="names"></div>
-        <small>کد کودک سه‌رقمی است و فقط در غرفه کودک برای ورود و تحویل به کار می‌رود. کودک زیر ۴ سال یا بالای ۱۰ سال را ثبت نکن؛ همراه خودت بماند.</small>
+        <small>کد کودک سه‌رقمی است و فقط در غرفهٔ کودک برای ورود و تحویل استفاده می‌شود. کودک زیر ۴ سال یا بالای ۱۰ سال را ثبت نکنید؛ همراه خودتان بماند.</small>
       </fieldset>
 
       <label class="check" id="agreeWrap" hidden>
         <input type="checkbox" id="agree" name="agree">
-        <span>سرپرست این کودکان هستم و مشخصاتشان را درست وارد کردم.</span>
+        <span>سرپرست این کودکان هستم و مشخصات آن‌ها را درست وارد کرده‌ام.</span>
       </label>
 
       <div class="count-box">
         <p><strong id="total">تعداد کل: ۱ نفر</strong></p>
-        <p><small id="breakdown">فقط خودت</small></p>
+        <p><small id="breakdown">فقط خودتان</small></p>
       </div>
 
       <button class="btn primary" type="submit">ثبت‌نام و دریافت کارت‌ها</button>

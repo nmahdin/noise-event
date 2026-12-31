@@ -16,11 +16,11 @@
   const submit = q('#join button[type=submit]');
 
   const ERRORS = {
-    422: 'این لینک دعوت معتبر نیست. با دعوت‌کننده تماس بگیر.',
-    507: 'ظرفیت کدها تکمیل شده است. با برگزارکننده تماس بگیر.',
-    409: 'این شماره قبلاً ثبت شده است. برای تغییر یا دریافت کارت با برگزارکننده تماس بگیر.',
-    400: 'نام و نام خانوادگی و نام کودکان را کامل وارد کن.',
-    429: 'کمی بعد دوباره تلاش کن.',
+    422: 'این لینک دعوت معتبر نیست. با دعوت‌کننده تماس بگیرید.',
+    507: 'ظرفیت کدها تکمیل شده است. با برگزارکننده تماس بگیرید.',
+    409: 'این شماره پیش‌تر ثبت شده است. برای تغییر یا دریافت کارت با برگزارکننده تماس بگیرید.',
+    400: 'نام و نام خانوادگی و نام کودکان را کامل وارد کنید.',
+    429: 'تعداد درخواست‌ها زیاد است؛ چند دقیقهٔ دیگر دوباره تلاش کنید.',
     ended: reason({ message: 'ended' }),
     full: reason({ message: 'full' })
   };
@@ -96,7 +96,7 @@
     const parts = [];
     if (companions) parts.push(split(womenCount, menCount, 'همراه', 'خانم', 'آقا'));
     if (kids) parts.push(split(girlsCount, boysCount, 'کودک', 'دختر', 'پسر'));
-    breakdown.textContent = parts.length ? 'شامل: ' + parts.join(' و ') : 'فقط خودت';
+    breakdown.textContent = parts.length ? 'شامل: ' + parts.join(' و ') : 'فقط خودتان';
   }
   [women, men, girls, boys].forEach((input) => input.addEventListener('input', sync));
   sync();
@@ -104,7 +104,7 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!window.isSecureContext) {
-      out.textContent = 'برای ثبت‌نام، سایت را با https باز کن.';
+      out.textContent = 'برای ثبت‌نام، سایت را با HTTPS باز کنید.';
       return;
     }
     if (!form.reportValidity()) return;
@@ -112,7 +112,7 @@
     const data = Object.fromEntries(new FormData(form));
     const phone = normalizePhone(data.phone || '');
     if (!phone) {
-      out.textContent = 'شماره را با ۰۹ و در ۱۱ رقم وارد کن.';
+      out.textContent = 'شماره را با ۰۹ و در ۱۱ رقم وارد کنید.';
       return;
     }
     const companions = companionsTotal();
@@ -129,7 +129,7 @@
       .map((input) => ({ name: input.value.trim(), gender: input.dataset.gender === 'm' ? 'm' : 'f' }))
       .filter((kid) => kid.name);
     if (kidsTotal() > 0 && kidRows.length !== kidsTotal()) {
-      out.textContent = 'نام همهٔ کودکان (دخترها و پسرها) را وارد کن.';
+      out.textContent = 'نام همهٔ کودکان (دخترها و پسرها) را وارد کنید.';
       return;
     }
     const kind = kidRows.length ? 'خانوادگی و گروهی' : companions > 0 ? 'گروهی' : 'فردی';

@@ -212,13 +212,13 @@
     event.preventDefault();
     const prompt = promptInput.value.trim();
     if (prompt.length < 3) {
-      formNotice.textContent = 'متن سؤال را کامل بنویس (دست‌کم ۳ نویسه).';
+      formNotice.textContent = 'متن سؤال را کامل بنویسید (دست‌کم ۳ نویسه).';
       promptInput.focus();
       return;
     }
     const options = optionsInput.value.split(/[،,\n]/).map((part) => part.trim()).filter(Boolean);
     if (kind.value === 'choice' && options.length < 2) {
-      formNotice.textContent = 'برای سؤال چندگزینه‌ای دست‌کم دو گزینه با «،» جدا کن.';
+      formNotice.textContent = 'برای سؤال چندگزینه‌ای دست‌کم دو گزینه را با «،» جدا کنید.';
       optionsInput.focus();
       return;
     }
@@ -261,14 +261,14 @@
     if (!state.questions.length) {
       const empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = 'برای دیدن نتیجه، اول سؤال بساز.';
+      empty.textContent = 'برای مشاهدهٔ نتیجه، نخست سؤال بسازید.';
       results.append(empty);
       return;
     }
     if (!state.answers.length) {
       const empty = document.createElement('p');
       empty.className = 'muted';
-      empty.textContent = 'هنوز پاسخی ثبت نشده است. لینک نظرسنجی را برای مهمان‌ها بفرست.';
+      empty.textContent = 'هنوز پاسخی ثبت نشده است. لینک نظرسنجی را برای مهمان‌ها بفرستید.';
       results.append(empty);
       return;
     }

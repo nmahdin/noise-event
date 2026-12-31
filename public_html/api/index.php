@@ -35,7 +35,7 @@ function rsvpMode():string {
 /* کدهای خطای SQLite به پیام قابل‌فهم تبدیل می‌شوند تا پیام «دیتابیس» مبهم نماند. */
 function dbReason(Throwable $e): string {
     if(!$e instanceof PDOException||!isset($e->errorInfo[1]))return 'internal';
-    $map=[5=>'busy',6=>'busy',8=>'readonly',10=>'io',11=>'corrupt',13=>'full',14=>'cantopen',26=>'corrupt'];
+    $map=[5=>'busy',6=>'busy',8=>'readonly',10=>'io',11=>'corrupt',13=>'diskfull',14=>'cantopen',26=>'corrupt'];
     return $map[(int)$e->errorInfo[1]]??'database';
 }
 /* پیام واقعی خطا فقط در پوشهٔ خصوصی نوشته می‌شود، نه در پاسخ عمومی. */
@@ -125,9 +125,8 @@ try {
         if((int)run('SELECT COUNT(*) FROM survey_questions')->fetchColumn()===0){
             $seed=[
                 ['rating','تجربهٔ کلی از رویداد چقدر بود؟','',1],
-                ['rating','بازی توجه چقدر جذاب بود؟','',0],
                 ['rating','غرفه کودک چقدر خوب بود؟','',0],
-                ['choice','کدام بخش را بیشتر دوست داشتید؟',json_encode(['پذیرش','بازی توجه','غرفه کودک','فضای رویداد'],JSON_UNESCAPED_UNICODE),0],
+                ['choice','کدام بخش را بیشتر دوست داشتید؟',json_encode(['پذیرش','غرفه کودک','فضای رویداد'],JSON_UNESCAPED_UNICODE),0],
                 ['text','پیشنهاد یا نظر شما چیست؟','',0]
             ];
             foreach($seed as $i=>$row)run('INSERT INTO survey_questions(kind,prompt,options,required,position) VALUES(?,?,?,?,?)',[$row[0],$row[1],$row[2],$row[3],$i+1]);

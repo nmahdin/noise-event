@@ -9,13 +9,13 @@
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!window.isSecureContext) {
-      out.textContent = 'صفحه را با HTTPS باز کن.';
+      out.textContent = 'صفحه را با HTTPS باز کنید.';
       return;
     }
     const data = Object.fromEntries(new FormData(form));
     const phone = normalizePhone(data.phone || '');
     if (!phone) {
-      out.textContent = 'شماره را با ۰۹ و در ۱۱ رقم وارد کن.';
+      out.textContent = 'شماره را با ۰۹ و در ۱۱ رقم وارد کنید.';
       return;
     }
 
@@ -34,9 +34,9 @@
       panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       out.textContent = err.message === '429'
-        ? 'پنج دقیقه بعد دوباره امتحان کن.'
+        ? 'پنج دقیقهٔ دیگر دوباره تلاش کنید.'
         : ['400', '403'].includes(err.message)
-          ? 'با این شماره ثبت‌نامی پیدا نشد؛ همان شمارهٔ ثبت‌نام را وارد کن.'
+          ? 'با این شماره ثبت‌نامی پیدا نشد؛ همان شمارهٔ ثبت‌نام را وارد کنید.'
           : reason(err);
     } finally {
       submit.disabled = false;

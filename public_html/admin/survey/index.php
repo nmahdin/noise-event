@@ -7,7 +7,7 @@ $pageScript = 'admin/survey.js';
 require __DIR__ . '/../inc/top.php';
 ?>
 <h1>نظرسنجی</h1>
-<p class="muted">سؤال‌ها را همین‌جا می‌سازی، نظرسنجی را باز و بسته می‌کنی و نتیجه‌ها را می‌بینی. لینک عمومی نظرسنجی <code>/survey/</code> است.</p>
+<p class="muted">سؤال‌ها را در همین صفحه می‌سازید، نظرسنجی را باز و بسته می‌کنید و نتیجه‌ها را می‌بینید. نشانی عمومی نظرسنجی <code>/survey/</code> است.</p>
 
 <form class="panel gate" id="gate">
   <label for="pin">رمز مدیریت</label>
@@ -54,7 +54,7 @@ require __DIR__ . '/../inc/top.php';
     <h2>سؤال‌ها</h2>
     <div class="bar">
       <button type="button" id="newQuestion">افزودن سؤال</button>
-      <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه بنویس و آن‌ها را با «،» جدا کن. حداکثر ۲۰ سؤال.</small>
+      <small>برای سؤال چندگزینه‌ای دست‌کم دو گزینه بنویسید و آن‌ها را با «،» جدا کنید. حداکثر ۲۰ سؤال.</small>
     </div>
     <div id="questionList" class="q-list"></div>
     <output id="questionNotice" role="status" aria-live="polite"></output>
@@ -70,10 +70,10 @@ require __DIR__ . '/../inc/top.php';
           </select>
         </label>
         <label class="field"><span>متن سؤال</span>
-          <input id="prompt" type="text" maxlength="160" placeholder="مثلاً: بازی توجه چقدر جذاب بود؟">
+          <input id="prompt" type="text" maxlength="160" placeholder="مثلاً: پذیرش چقدر روان بود؟">
         </label>
         <label class="field" id="optionsField" hidden><span>گزینه‌ها</span>
-          <input id="options" type="text" maxlength="300" placeholder="پذیرش، بازی توجه، غرفه کودک">
+          <input id="options" type="text" maxlength="300" placeholder="پذیرش، غرفه کودک، فضای رویداد">
           <small>دست‌کم دو گزینه و جدا شده با «،».</small>
         </label>
         <label class="check"><input type="checkbox" id="required"><span>پاسخ اجباری</span></label>

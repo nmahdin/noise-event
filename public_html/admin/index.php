@@ -60,19 +60,32 @@ require __DIR__ . '/inc/top.php';
   </div>
 
   <div class="panel report-panel" id="reportPanel">
-    <h2>گزارش دعوت‌کننده‌ها</h2>
+    <div class="report-head">
+      <h2>گزارش دعوت‌کننده‌ها</h2>
+      <div class="report-tools">
+        <button class="btn ghost" id="reportExcel" type="button">اکسل گزارش</button>
+      </div>
+    </div>
     <p id="inviterNote" class="muted"></p>
+    <div class="report-chart" id="reportChart"></div>
     <div class="scroll">
       <table class="data compact" id="inviterReport">
         <thead>
           <tr>
-            <th>دعوت‌کننده</th>
-            <th title="همهٔ کسانی که با این دعوت‌کننده قرار است بیایند: سرپرست + همراه + کودک">افراد</th>
-            <th title="سرپرست‌ها و همراه‌ها؛ کسانی که کد کارت دارند">بزرگسال</th>
-            <th title="کودکان ثبت‌شده در پرونده‌های این دعوت‌کننده">کودک</th>
-            <th title="همهٔ کسانی که وارد شده‌اند، همراه کودکان">حاضر</th>
-            <th title="همهٔ کسانی که وارد نشده‌اند، همراه کودکان">وارد نشده</th>
-            <th title="حاضر تقسیم بر افراد">نسبت حضور</th>
+            <th data-key="name" class="sortable" aria-sort="none">دعوت‌کننده</th>
+            <th data-key="everyone" class="sortable" aria-sort="descending" title="همهٔ کسانی که با این دعوت‌کننده قرار است بیایند: سرپرست + همراه + کودک">افراد</th>
+            <th data-key="women" class="sortable" aria-sort="none" title="سرپرست‌ها و همراهان خانم">خانم</th>
+            <th data-key="men" class="sortable" aria-sort="none" title="سرپرست‌ها و همراهان آقا">آقا</th>
+            <th data-key="girls" class="sortable" aria-sort="none" title="کودکان دختر">دختر</th>
+            <th data-key="boys" class="sortable" aria-sort="none" title="کودکان پسر">پسر</th>
+            <th data-key="present" class="sortable" aria-sort="none" title="همهٔ کسانی که وارد شده‌اند، همراه کودکان">حاضر</th>
+            <th data-key="absent" class="sortable" aria-sort="none" title="همهٔ کسانی که وارد نشده‌اند، همراه کودکان">وارد نشده</th>
+            <th data-key="adultShare" class="sortable" aria-sort="none" title="حاضر تقسیم بر بزرگسالان این دعوت">حضور بزرگسال</th>
+            <th data-key="kidShare" class="sortable" aria-sort="none" title="حاضر تقسیم بر کودکان این دعوت">حضور کودک</th>
+            <th data-key="shareTotal" class="sortable" aria-sort="none" title="سهم این دعوت از کل افراد فهرست">سهم از کل</th>
+            <th data-key="share" class="sortable" aria-sort="none" title="حاضر تقسیم بر افراد">نسبت حضور</th>
+            <th data-key="diff" class="sortable" aria-sort="none" title="اختلاف با میانگین حضور کل">نسبت به میانگین</th>
+            <th title="متن آمادهٔ پیگیری برای ارسال به دعوت‌کننده">پیام</th>
           </tr>
         </thead>
         <tbody></tbody>
